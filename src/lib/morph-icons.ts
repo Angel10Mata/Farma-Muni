@@ -50,38 +50,77 @@ export type MorphIconColorSet = {
   boxClass: string;
 };
 
+export type ModuleCardColorSet = MorphIconColorSet & {
+  bannerClass: string;
+  buttonClass: string;
+  borderClass: string;
+};
+
 // COLORES POR MÓDULO
 
-export const moduleIconColors: Record<string, MorphIconColorSet> = {
+export const moduleIconColors: Record<string, ModuleCardColorSet> = {
   ventas: {
     color: "#EC4899",
     boxClass:
       "bg-pink-50 dark:bg-pink-950/45 border-pink-200/90 dark:border-pink-800/55",
+    bannerClass: "bg-pink-600 dark:bg-pink-600",
+    buttonClass: "bg-pink-600 hover:bg-pink-500 text-white",
+    borderClass:
+      "border-pink-300/70 dark:border-pink-500/40 hover:border-pink-400 dark:hover:border-pink-400/75",
   },
   clientes: {
     color: "#2563EB",
     boxClass:
       "bg-blue-50 dark:bg-blue-950/45 border-blue-200/90 dark:border-blue-800/55",
+    bannerClass: "bg-blue-600 dark:bg-blue-600",
+    buttonClass: "bg-blue-600 hover:bg-blue-500 text-white",
+    borderClass:
+      "border-blue-300/70 dark:border-blue-500/40 hover:border-blue-400 dark:hover:border-blue-400/75",
+  },
+  compras: {
+    color: "#EA580C",
+    boxClass:
+      "bg-orange-50 dark:bg-orange-950/45 border-orange-200/90 dark:border-orange-800/55",
+    bannerClass: "bg-orange-600 dark:bg-orange-600",
+    buttonClass: "bg-orange-600 hover:bg-orange-500 text-white",
+    borderClass:
+      "border-orange-300/70 dark:border-orange-500/40 hover:border-orange-400 dark:hover:border-orange-400/75",
   },
   proveedores: {
     color: "#D97706",
     boxClass:
       "bg-amber-50 dark:bg-amber-950/45 border-amber-200/90 dark:border-amber-800/55",
+    bannerClass: "bg-amber-600 dark:bg-amber-600",
+    buttonClass: "bg-amber-600 hover:bg-amber-500 text-white",
+    borderClass:
+      "border-amber-300/70 dark:border-amber-500/40 hover:border-amber-400 dark:hover:border-amber-400/75",
   },
   finanzas: {
     color: "#059669",
     boxClass:
       "bg-emerald-50 dark:bg-emerald-950/45 border-emerald-200/90 dark:border-emerald-800/55",
+    bannerClass: "bg-emerald-600 dark:bg-emerald-600",
+    buttonClass: "bg-emerald-600 hover:bg-emerald-500 text-white",
+    borderClass:
+      "border-emerald-300/70 dark:border-emerald-500/40 hover:border-emerald-400 dark:hover:border-emerald-400/75",
   },
   inventario: {
     color: "#0891B2",
     boxClass:
       "bg-cyan-50 dark:bg-cyan-950/45 border-cyan-200/90 dark:border-cyan-800/55",
+    bannerClass: "bg-cyan-600 dark:bg-cyan-600",
+    buttonClass: "bg-cyan-600 hover:bg-cyan-500 text-white",
+    borderClass:
+      "border-cyan-300/70 dark:border-cyan-500/40 hover:border-cyan-400 dark:hover:border-cyan-400/75",
   },
   creditos: {
     color: "#6366F1",
     boxClass:
       "bg-indigo-50 dark:bg-indigo-950/45 border-indigo-200/90 dark:border-indigo-800/55",
+    bannerClass: "bg-indigo-600 dark:bg-indigo-600",
+    buttonClass: "bg-indigo-600 hover:bg-indigo-500 text-white",
+    borderClass:
+      "border-indigo-300/70 dark:border-indigo-500/40 hover:border-indigo-400 dark:hover:border-indigo-400/75",
   },
 };
 
@@ -119,6 +158,7 @@ export const navIconColors = {
 
 export const moduleMorphIcons: Record<string, MorphIconPair> = {
   inventario: { from: Package, to: Box },
+  compras: { from: ShoppingBag, to: PackageCheck },
   proveedores: { from: Truck, to: PackageCheck },
   ventas: { from: ShoppingCart, to: ShoppingBag },
   clientes: { from: Users, to: UserRoundPlus },

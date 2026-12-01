@@ -11,31 +11,22 @@ import {
 } from "@/components/ui/module-pill-switch";
 import { modulePageShellFixedClass } from "@/lib/module-layout";
 import { ModuleHeaderBackButton } from "@/components/(base)/layout/ModuleHeaderBackButton";
-import { ComprasProvider, useCompras } from "./ComprasContext";
-import { ComprasProductSection } from "./ComprasProductSection";
-import { ComprasCartSidebar } from "./ComprasCartSidebar";
-import { HistorialCompras } from "./HistorialCompras";
 import { CuentasPorPagar } from "./CuentasPorPagar";
 import { CatalogoProveedores } from "./CatalogoProveedores";
 import { CrearProveedor } from "./forms/Crear";
-import { useHistorialCompras, useProveedores, useProveedoresYProductos } from "./lib/hooks";
-// Tabs
-const COMPRAS_TABS = [
-  { id: "ingresar_compra" as const, label: "Registrar" },
-  { id: "historial" as const, label: "Historial" },
+import { useHistorialCompras, useProveedores } from "./lib/hooks";
+
+const PROVEEDORES_TABS = [
   { id: "proveedores" as const, label: "Proveedores" },
   { id: "cuentas_por_pagar" as const, label: "Por pagar" },
 ];
 
-type ComprasTabId = (typeof COMPRAS_TABS)[number]["id"];
+type ProveedoresTabId = (typeof PROVEEDORES_TABS)[number]["id"];
 
-function VerProveedoresInner() {
-  // Estado
-  const [activeTab, setActiveTab] = useState<ComprasTabId>("ingresar_compra");
-  const { isCrearOpen, setIsCrearOpen } = useCompras();
+export default function VerProveedores() {
+  const [activeTab, setActiveTab] = useState<ProveedoresTabId>("proveedores");
+  const [isCrearOpen, setIsCrearOpen] = useState(false);
 
-  // Datos
-  const { data: dataPP, isLoading: isLoadingPP, refetch: refetchPP } = useProveedoresYProductos();
   const {
     data: proveedoresCatalogo = [],
     isLoading: isLoadingProveedoresCatalogo,
@@ -44,21 +35,15 @@ function VerProveedoresInner() {
     isFetched: proveedoresCatalogoFetched,
     refetch: refetchProveedoresCatalogo,
   } = useProveedores();
-  const comerciales = dataPP?.comerciales || [];
-  const proveedoresCompra = useMemo(
-    () => (dataPP?.proveedores ?? []).filter((p) => p.activo !== false),
-    [dataPP?.proveedores],
-  );
 
   const { data: compras = [], isLoading: isLoadingCompras, refetch: refetchCompras } = useHistorialCompras();
 
   const cargarDatos = () => {
-    refetchPP();
     refetchProveedoresCatalogo();
     refetchCompras();
   };
 
-  const isLoading = isLoadingPP || isLoadingProveedoresCatalogo || isLoadingCompras;
+  const isLoading = isLoadingProveedoresCatalogo || isLoadingCompras;
 
   const mensajeListaProveedores = useMemo(() => {
     if (isErrorProveedoresCatalogo) {
@@ -111,7 +96,7 @@ function VerProveedoresInner() {
               <span className="size-1.5 rounded-full bg-[#8DA78E] animate-ping" style={{ animationDelay: "300ms" }} />
             </div>
             <p className="text-xs text-slate-500 font-bold uppercase tracking-widest">
-              Preparando inventario y compras...
+              Preparando catálogo de proveedores...
             </p>
           </div>
         </div>
@@ -126,10 +111,10 @@ function VerProveedoresInner() {
           <ModuleHeaderBackButton />
           <div className="min-w-0">
             <p className="text-etiqueta font-black uppercase tracking-[0.25em] text-look-2-salvia-menta dark:text-look-1-salvia-suave">
-              Compras
+              Proveedores
             </p>
             <h1 className="truncate text-2xl font-bold uppercase leading-none tracking-tight text-slate-900 dark:text-white md:text-3xl">
-              Gestión de compra
+              Gestión de proveedores
             </h1>
           </div>
         </div>
@@ -141,9 +126,9 @@ function VerProveedoresInner() {
               "relative z-30 flex w-full max-w-full flex-nowrap md:w-fit",
             )}
             role="tablist"
-            aria-label="Secciones de compras"
+            aria-label="Secciones de proveedores"
           >
-            {COMPRAS_TABS.map((tab) => {
+            {PROVEEDORES_TABS.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
                 <button
@@ -166,39 +151,20 @@ function VerProveedoresInner() {
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex-1 min-h-0 h-full">
-        {/* TAB 1: INGRESAR COMPRA */}
-        {activeTab === "ingresar_compra" && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start flex-1 min-h-0 h-full">
-            <div className="lg:col-span-8 flex flex-col gap-4 h-full min-h-0 overflow-y-auto pb-2 pr-1">
-              <ComprasProductSection comerciales={comerciales} proveedores={proveedoresCompra} />
-            </div>
-            <div className="lg:col-span-4 h-full flex flex-col gap-4">
-              <ComprasCartSidebar cargarDatos={cargarDatos} />
-            </div>
-          </div>
-        )}
+        <div className="flex-1 min-h-0 h-full">
+          {activeTab === "proveedores" && (
+            <CatalogoProveedores
+              proveedores={proveedoresCatalogo}
+              mensajeListaVacia={mensajeListaProveedores}
+              cargarDatos={cargarDatos}
+              setIsCrearOpen={setIsCrearOpen}
+            />
+          )}
 
-        {/* TAB 2: HISTORIAL DE COMPRAS */}
-        {activeTab === "historial" && (
-          <HistorialCompras compras={compras} />
-        )}
-
-        {/* TAB 3: CATÁLOGO DE PROVEEDORES */}
-        {activeTab === "proveedores" && (
-          <CatalogoProveedores
-            proveedores={proveedoresCatalogo}
-            mensajeListaVacia={mensajeListaProveedores}
-            cargarDatos={cargarDatos}
-            setIsCrearOpen={setIsCrearOpen}
-          />
-        )}
-
-        {/* TAB 4: CUENTAS POR PAGAR */}
-        {activeTab === "cuentas_por_pagar" && (
-          <CuentasPorPagar compras={compras} cargarDatos={cargarDatos} />
-        )}
-      </div>
+          {activeTab === "cuentas_por_pagar" && (
+            <CuentasPorPagar compras={compras} cargarDatos={cargarDatos} />
+          )}
+        </div>
       </div>
 
       <CrearProveedor
@@ -207,14 +173,5 @@ function VerProveedoresInner() {
         onSuccess={cargarDatos}
       />
     </div>
-  );
-}
-
-// Export
-export default function VerProveedores() {
-  return (
-    <ComprasProvider>
-      <VerProveedoresInner />
-    </ComprasProvider>
   );
 }

@@ -13,6 +13,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   ventas: "Ventas",
   clientes: "Clientes",
   inventario: "Inventario",
+  compras: "Compras",
   proveedores: "Proveedores",
   finanzas: "Finanzas",
   creditos: "Créditos",

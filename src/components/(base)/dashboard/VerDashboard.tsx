@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { CheckCircle2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useDemoMode } from "@/components/(base)/providers/DemoModeProvider";
@@ -93,7 +94,6 @@ function DashboardModuleCard({
   index,
   lowStockCount,
   onNavigate,
-  bentoClass,
   featured = false,
 }: {
   mod: AppModuleConfig;
@@ -105,31 +105,25 @@ function DashboardModuleCard({
 }) {
   const [hovered, setHovered] = useState(false);
 
-  const iconSize = featured
-    ? 72
-    : mod.size === "hero"
-      ? 64
-      : mod.size === "tall"
-        ? 56
-        : mod.size === "wide"
-          ? 48
-          : 40;
+  const isPrincipal = featured || mod.principal;
+  const iconSize = isPrincipal ? 52 : 44;
 
-  const iconColor = moduleIconColors[mod.id]?.color ?? "#2E9BD0";
+  const palette = moduleIconColors[mod.id] ?? {
+    color: "#2E9BD0",
+    boxClass:
+      "bg-sky-50 dark:bg-sky-950/45 border-sky-200/90 dark:border-sky-800/55",
+    bannerClass: "bg-sky-600 dark:bg-sky-600",
+    buttonClass: "bg-sky-600 hover:bg-sky-500 text-white",
+    borderClass:
+      "border-sky-300/70 dark:border-sky-500/40 hover:border-sky-400 dark:hover:border-sky-400/75",
+  };
 
   return (
     <motion.div
-      className={cn(
-        "cursor-pointer w-full relative col-span-1 row-span-1 group/card",
-        bentoClass ?? mod.bento,
-        featured && "min-h-[300px] md:min-h-[340px]",
-        !featured &&
-          (mod.size === "hero" || mod.size === "tall") &&
-          "min-h-[250px] sm:min-h-0",
-      )}
+      className="cursor-pointer w-full h-full relative group/card"
       id={`${mod.id}-card`}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, delay: index * 0.04, ease: "easeOut" }}
     >
       <div
@@ -142,146 +136,103 @@ function DashboardModuleCard({
           }
         }}
         className={cn(
-          "w-full h-full rounded-2xl overflow-hidden cursor-pointer",
+          "w-full h-full rounded-2xl overflow-hidden cursor-pointer flex flex-col",
           "border",
-          mod.cardBorder,
-          "shadow-sm hover:shadow-md dark:shadow-none dark:hover:shadow-[0_8px_24px_rgba(0,0,0,0.35)]",
-          "transition-[box-shadow,border-color,background-color] duration-200",
+          palette.borderClass,
+          "shadow-sm hover:shadow-md dark:shadow-none dark:hover:shadow-[0_10px_28px_rgba(0,0,0,0.45)]",
+          "transition-[box-shadow,border-color,background-color,transform] duration-200 hover:-translate-y-0.5",
           mod.cardBg,
         )}
         onClick={() => onNavigate(mod.href)}
         onPointerEnter={() => setHovered(true)}
         onPointerLeave={() => setHovered(false)}
       >
-        <span
+        {/* Franja superior de categoría */}
+        <div
           className={cn(
-            "absolute z-20 inline-flex rounded-md bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 text-etiqueta font-semibold uppercase tracking-wider text-texto-tenue",
-            featured ? "top-5 right-5 left-5 sm:left-auto" : "top-4 right-4 hidden sm:inline-flex",
+            "w-full px-4 py-2 text-center text-[11px] font-bold uppercase tracking-[0.2em] text-white shrink-0",
+            palette.bannerClass,
           )}
         >
           {mod.tag}
-        </span>
-        <div
-          className={cn(
-            "w-full h-full flex flex-col relative",
-            featured
-              ? "justify-between gap-6 p-7 pb-6 md:p-9 md:pb-8"
-              : mod.size === "compact" || mod.size === "wide"
-                ? "justify-start md:justify-between gap-2 md:gap-0"
-                : "justify-between",
-            !featured &&
-              (mod.size === "hero" || mod.size === "tall"
-                ? "p-6 pb-6 md:p-8 md:pb-8"
-                : "p-4 pb-3 md:p-5 md:pb-5"),
-          )}
-        >
-          <div
-            className={cn(
-              "relative z-10 flex w-full",
-              featured
-                ? "flex-col items-center text-center gap-5 flex-1 pt-6"
-                : "flex-row items-center justify-start gap-4",
-              !featured &&
-                (mod.size === "compact" || mod.size === "wide" ? "md:flex-1" : "flex-1"),
-            )}
-          >
+        </div>
+
+        {/* Contenido */}
+        <div className="w-full flex-1 flex flex-col gap-4 p-5 md:p-6">
+          {/* Icono + Título + Subtítulo */}
+          <div className="flex items-center gap-4">
             <ModuleMorphIcon
               moduleId={mod.id}
               size={iconSize}
               hovered={hovered}
             />
 
-            <div
-              className={cn(
-                "flex flex-col justify-start",
-                featured ? "w-full items-center" : "flex-1 min-w-0",
-              )}
-            >
-              <h3
-                className="font-black tracking-tighter uppercase leading-none text-zinc-900 dark:text-zinc-100"
-                style={{
-                  fontSize: featured
-                    ? "2rem"
-                    : mod.size === "hero"
-                      ? "1.875rem"
-                      : mod.size === "tall"
-                        ? "1.5rem"
-                        : mod.size === "wide"
-                          ? "1.25rem"
-                          : "1.125rem",
-                }}
-              >
-                {mod.title}
-                {mod.subtitle ? (
-                  <>
-                    <br />
-                    <span className="text-zinc-800 dark:text-white transition-colors duration-500">
-                      {mod.subtitle}
-                    </span>
-                  </>
-                ) : null}
-              </h3>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2">
+                <h3
+                  className={cn(
+                    "font-bold tracking-tight leading-tight text-zinc-900 dark:text-zinc-100 truncate",
+                    isPrincipal ? "text-xl md:text-2xl" : "text-lg md:text-xl",
+                  )}
+                >
+                  {mod.title}
+                </h3>
 
-              <p
-                className={cn(
-                  "text-texto-tenue font-medium mt-2 leading-snug",
-                  featured
-                    ? "text-sm md:text-base max-w-sm line-clamp-3"
-                    : "text-xs sm:text-sm leading-snug line-clamp-2",
+                {mod.id === "inventario" && lowStockCount > 0 && (
+                  <span
+                    className="inline-flex items-center gap-1.5 rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] font-semibold text-red-600 dark:text-red-400 shrink-0"
+                    title={`¡${lowStockCount} productos en stock mínimo!`}
+                  >
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
+                    </span>
+                    {lowStockCount}
+                  </span>
                 )}
-              >
-                {mod.desc}
-              </p>
+              </div>
+
+              {mod.subtitle ? (
+                <p className="text-sm font-medium text-texto-tenue leading-snug truncate mt-0.5">
+                  {mod.subtitle}
+                </p>
+              ) : null}
             </div>
           </div>
 
+          {/* Descripción */}
+          <p className="text-xs sm:text-sm text-texto-tenue font-medium leading-relaxed line-clamp-2">
+            {mod.desc}
+          </p>
+
+          {/* Botón CTA */}
           <div
             className={cn(
-              "relative z-10 flex items-center border-t border-zinc-200 dark:border-zinc-800",
-              featured ? "justify-center pt-4 w-full" : "justify-between",
-              !featured &&
-                (mod.size === "compact" || mod.size === "wide"
-                  ? "pt-2 md:pt-2.5 md:mt-2"
-                  : "pt-2.5 mt-2"),
+              "w-full rounded-xl py-2.5 px-4 text-sm font-semibold text-center transition-colors shadow-sm",
+              palette.buttonClass,
             )}
           >
-            <div
-              className={cn(
-                "flex items-center mt-auto",
-                featured ? "justify-center w-full" : "justify-between",
-              )}
-            >
-              <span
-                className={cn(
-                  "text-etiqueta md:text-xs font-bold uppercase tracking-widest transition-colors inline-flex items-center gap-1.5",
-                  !hovered && "text-texto-tenue",
-                )}
-                style={hovered ? { color: iconColor } : undefined}
-              >
-                Entrar al Módulo
-                <MorphIconBox
-                  from={navMorphIcons.arrowUpRight.from}
-                  to={navMorphIcons.arrowUpRight.to}
-                  size={14}
-                  color={iconColor}
-                  strokeWidth={2}
-                  spring="snappy"
-                  padding="xs"
-                  hovered={hovered}
-                  boxClassName="border-0 bg-transparent !scale-100"
-                />
-              </span>
-            </div>
+            Entrar a {mod.title}
           </div>
+
+          {/* Lista de funciones */}
+          {mod.features.length > 0 && (
+            <ul className="mt-auto pt-1 flex flex-col gap-2">
+              {mod.features.map((feat) => (
+                <li
+                  key={feat}
+                  className="flex items-center gap-2.5 text-xs sm:text-sm text-zinc-700 dark:text-zinc-300"
+                >
+                  <CheckCircle2
+                    className="size-4 shrink-0"
+                    style={{ color: palette.color }}
+                  />
+                  <span className="truncate">{feat}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        {mod.id === "inventario" && lowStockCount > 0 && (
-          <div className="absolute top-4 left-4 z-20 flex items-center justify-center">
-            <span className="relative flex h-3 w-3" title={`¡${lowStockCount} productos en stock mínimo!`}>
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500" />
-            </span>
-          </div>
-        )}
       </div>
     </motion.div>
   );
@@ -331,11 +282,18 @@ export function VerDashboard() {
     router.push(href);
   };
 
-  const AREA_FARMACIA = ["ventas", "clientes", "proveedores", "inventario", "finanzas", "creditos"];
+  const PRINCIPAL_IDS = ["ventas", "inventario"];
+  const SECUNDARIOS_IDS = ["clientes", "compras", "proveedores", "finanzas", "creditos"];
 
-  const modulosFarmacia = AREA_FARMACIA
+  const modulosPrincipales = PRINCIPAL_IDS
     .map((id) => visibleModules.find((m) => m.id === id))
     .filter(Boolean) as AppModuleConfig[];
+
+  const modulosSecundarios = SECUNDARIOS_IDS
+    .map((id) => visibleModules.find((m) => m.id === id))
+    .filter(Boolean) as AppModuleConfig[];
+
+  const modulosFarmacia = [...modulosPrincipales, ...modulosSecundarios];
 
   const AreaLabel = ({ children }: { children: React.ReactNode }) => (
     <div className="flex items-center justify-center gap-3 w-full px-1 mb-4 md:mb-5">
@@ -363,17 +321,31 @@ export function VerDashboard() {
       index={index}
       lowStockCount={lowStockCount}
       onNavigate={handleCardClick}
-      bentoClass={featured ? "col-span-1 row-span-1" : undefined}
       featured={featured}
     />
   );
 
   const renderBentoGrid = () => (
-    <div className="w-full rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/50 p-4 md:p-6">
-      <AreaLabel>Gestión de la farmacia</AreaLabel>
-      <div className="grid w-full grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 auto-rows-auto sm:auto-rows-[160px]">
-        {modulosFarmacia.map((mod, index) => renderModuleCard(mod, index))}
-      </div>
+    <div className="w-full flex flex-col gap-6">
+      {modulosPrincipales.length > 0 && (
+        <div className="w-full rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/50 p-4 md:p-6">
+          <AreaLabel>Módulos principales</AreaLabel>
+          <div className="grid w-full grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
+            {modulosPrincipales.map((mod, index) => renderModuleCard(mod, index))}
+          </div>
+        </div>
+      )}
+
+      {modulosSecundarios.length > 0 && (
+        <div className="w-full rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/50 p-4 md:p-6">
+          <AreaLabel>Gestión administrativa</AreaLabel>
+          <div className="grid w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+            {modulosSecundarios.map((mod, index) =>
+              renderModuleCard(mod, index + modulosPrincipales.length),
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 
