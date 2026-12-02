@@ -9,6 +9,7 @@ import { toast } from "react-toastify";
 import { construirMetaInforme } from "@/lib/reportes/meta-informe";
 import { Compra } from "../lib/zod";
 import { fmtQ } from "@/lib/utils";
+import { formatFechaHora24Gt } from "@/lib/fechas-gt";
 import { obtenerDetalleCompra } from "../lib/actions";
 import { descargarReporteCompraDetallePdf } from "../lib/export-reporte-compra-detalle-pdf";
 import {
@@ -185,15 +186,6 @@ export function CompraDetalleModal({
               <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
                 {pagos.map((pago) => {
                   const createdAt = pago.created_at ?? "";
-                  const dateStr = new Date(createdAt).toLocaleDateString("es-GT", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                  });
-                  const timeStr = new Date(createdAt).toLocaleTimeString("es-GT", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  });
                   return (
                     <div
                       key={pago.id}
@@ -202,7 +194,7 @@ export function CompraDetalleModal({
                       <div>
                         <p className="font-bold text-zinc-900 dark:text-white">{pago.concepto}</p>
                         <p className="mt-0.5 text-etiqueta text-texto-tenue">
-                          Fecha: {dateStr} a las {timeStr}
+                          {formatFechaHora24Gt(createdAt)}
                         </p>
                       </div>
                       <span className="font-black text-[#2E9E77]">

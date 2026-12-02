@@ -245,7 +245,7 @@ export interface ObtenerMovimientosResult {
   count: number;
   page: number;
   pageSize: number;
-  debug?: any;
+  debug?: unknown;
 }
 
 // Movimientos y resumen

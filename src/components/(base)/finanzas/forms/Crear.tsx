@@ -37,7 +37,9 @@ export function NuevoMovimiento({
 }: Props) {
   // Estado del formulario
   const [tipo] = useState<"ingreso" | "egreso">(defaultTipo);
-  const [categoria, setCategoria] = useState("");
+  const [categoria, setCategoria] = useState(() =>
+    defaultVentaId ? "abono_cliente" : defaultCompraId ? "pago_proveedor" : "",
+  );
   const [monto, setMonto] = useState("");
   const [descripcion, setDescripcion] = useState("");
 
@@ -69,11 +71,6 @@ export function NuevoMovimiento({
 
   const categoriasActuales = tipo === "ingreso" ? categoriasIngreso : categoriasEgreso;
   const selectedCat = categoriasActuales.find((c) => c.id === categoria);
-
-  useEffect(() => {
-    if (defaultVentaId) setCategoria("abono_cliente");
-    if (defaultCompraId) setCategoria("pago_proveedor");
-  }, [defaultVentaId, defaultCompraId]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Check, Save } from "lucide";
 import { toast } from "react-toastify";
 import Link from "next/link";
@@ -38,7 +38,16 @@ export function CrearGenerico({
   onSuccess,
   catalogoIdInicial,
 }: CrearGenericoProps) {
-  const [catalogoId, setCatalogoId] = useState(catalogoIdInicial ?? "");
+  const [catalogoSelState, setCatalogoSelState] = useState<{
+    base: string | undefined;
+    val: string;
+  }>(() => ({ base: catalogoIdInicial, val: catalogoIdInicial ?? "" }));
+  const catalogoId =
+    catalogoSelState.base === catalogoIdInicial
+      ? catalogoSelState.val
+      : (catalogoIdInicial ?? "");
+  const setCatalogoId = (val: string) =>
+    setCatalogoSelState({ base: catalogoIdInicial, val });
   const [modoCatalogoNuevo, setModoCatalogoNuevo] = useState(false);
   const [catalogoNombreNuevo, setCatalogoNombreNuevo] = useState("");
   const [concentracion, setConcentracion] = useState("");
@@ -50,10 +59,6 @@ export function CrearGenerico({
   const { data: catalogos = [] } = useCatalogosInventario();
   const { mutateAsync: guardarCatalogo, isPending: guardandoCat } = useGuardarCatalogoInventario();
   const { mutateAsync: guardarGenerico, isPending: guardandoGen } = useGuardarGenericoInventario();
-
-  useEffect(() => {
-    if (catalogoIdInicial) setCatalogoId(catalogoIdInicial);
-  }, [catalogoIdInicial]);
 
   const cerrar = () => {
     setCatalogoId(catalogoIdInicial ?? "");

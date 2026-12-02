@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect, useRef, useMemo, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { createClient } from "@/utils/supabase/client";
 import { cn, fmtNum, fmtQ } from "@/lib/utils";
+import { formatFechaCalendarioGt } from "@/lib/fechas-gt";
 import {
   modulePillSwitchBtnClass,
   modulePillSwitchShellClass,
@@ -620,7 +621,7 @@ function ProductoCard({
               )}
             >
               {destacarVencido && isVencido ? "VENCIDO" : "VENCE"}:{" "}
-              {new Date(producto.fecha_vencimiento).toLocaleDateString("es-GT")}
+              {formatFechaCalendarioGt(producto.fecha_vencimiento, { day: "2-digit", month: "2-digit", year: "numeric" })}
             </p>
           )}
         </div>
@@ -714,7 +715,7 @@ function ProductoDetalle({
       exit={{ opacity: 0, x: 24 }}
       className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-white text-left animate-fade-in dark:bg-zinc-800"
     >
-      <div className="custom-scrollbar flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-6 py-6 md:px-8 md:py-7">
+      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-6 py-6 md:px-8 md:py-7">
         <div className="flex items-start justify-between gap-4 border-b border-zinc-200/90 pb-5 dark:border-zinc-700/80">
           <div className="flex min-w-0 items-start gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#8DA78E]/25 bg-[#8DA78E]/10">
@@ -883,7 +884,7 @@ function ProductoDetalle({
                           (Number(lote.cantidad_actual) || 0) > 0;
                         const proximo = isProductoProximoAVencer(lote.fecha_vencimiento);
                         const fechaTxt = lote.fecha_vencimiento
-                          ? new Date(lote.fecha_vencimiento).toLocaleDateString("es-GT")
+                          ? formatFechaCalendarioGt(lote.fecha_vencimiento, { day: "2-digit", month: "2-digit", year: "numeric" })
                           : "Sin fecha";
                         return (
                           <li
@@ -978,7 +979,7 @@ function CatalogoDetalle({
       exit={{ opacity: 0, x: 24 }}
       className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-white text-left animate-fade-in dark:bg-zinc-800"
     >
-      <div className="custom-scrollbar flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-6 py-6 md:px-8 md:py-7">
+      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-6 py-6 md:px-8 md:py-7">
         <div className="flex items-start justify-between gap-4 border-b border-zinc-200/90 pb-5 dark:border-zinc-700/80">
           <div className="flex min-w-0 items-start gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#8DA78E]/25 bg-[#8DA78E]/10">
@@ -1165,7 +1166,7 @@ function GenericoDetalle({
       exit={{ opacity: 0, x: 24 }}
       className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-white text-left animate-fade-in dark:bg-zinc-800"
     >
-      <div className="custom-scrollbar flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-6 py-6 md:px-8 md:py-7">
+      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-6 py-6 md:px-8 md:py-7">
         <div className="flex items-start justify-between gap-4 border-b border-zinc-200/90 pb-5 dark:border-zinc-700/80">
           <div className="flex min-w-0 items-start gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#8DA78E]/25 bg-[#8DA78E]/10">
@@ -1254,7 +1255,7 @@ function GenericoDetalle({
                         {etiquetaLaboratorioComercial(c.laboratorio_nombre)}
                         {c.presentacion ? ` · ${c.presentacion}` : ""}
                         {c.proximo_vencimiento
-                          ? ` · Próx. vence ${new Date(c.proximo_vencimiento).toLocaleDateString("es-GT")}`
+                          ? ` · Próx. vence ${formatFechaCalendarioGt(c.proximo_vencimiento, { day: "2-digit", month: "2-digit", year: "numeric" })}`
                           : ""}
                       </p>
                     </div>
@@ -1367,7 +1368,7 @@ function LaboratorioDetalle({
       exit={{ opacity: 0, x: 24 }}
       className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-white text-left animate-fade-in dark:bg-zinc-800"
     >
-      <div className="custom-scrollbar flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-6 py-6 md:px-8 md:py-7">
+      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-6 py-6 md:px-8 md:py-7">
         <div className="flex items-start justify-between gap-4 border-b border-zinc-200/90 pb-5 dark:border-zinc-700/80">
           <div className="flex min-w-0 items-start gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#8DA78E]/25 bg-[#8DA78E]/10">
@@ -1441,7 +1442,7 @@ function LaboratorioDetalle({
                       <p className="mt-1 text-etiqueta font-bold uppercase tracking-wide text-texto-tenue">
                         {c.presentacion}
                         {c.proximo_vencimiento
-                          ? ` · Próx. vence ${new Date(c.proximo_vencimiento).toLocaleDateString("es-GT")}`
+                          ? ` · Próx. vence ${formatFechaCalendarioGt(c.proximo_vencimiento, { day: "2-digit", month: "2-digit", year: "numeric" })}`
                           : ""}
                       </p>
                     </div>
@@ -1717,7 +1718,7 @@ const LocationFilterDropdown = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.15 }}
-            className="absolute left-0 top-full z-[200] mt-2 w-64 max-w-[min(16rem,calc(100vw-2rem))] rounded-2xl border border-slate-200/80 bg-white p-2 opacity-100 shadow-xl dark:border-slate-800/80 dark:bg-zinc-900 max-h-72 overflow-y-auto custom-scrollbar origin-top-left"
+            className="absolute left-0 top-full z-[200] mt-2 w-64 max-w-[min(16rem,calc(100vw-2rem))] rounded-2xl border border-slate-200/80 bg-white p-2 opacity-100 shadow-xl dark:border-slate-800/80 dark:bg-zinc-900 max-h-72 overflow-y-auto origin-top-left"
           >
             <div className="px-2 py-1.5 text-etiqueta font-black uppercase tracking-wider text-texto-tenue border-b border-slate-100 dark:border-slate-800/80 mb-1 flex items-center justify-between">
               <span>Ubicaciones</span>
@@ -1831,15 +1832,18 @@ export function VerInventario() {
   const [inventarioResaltado, setInventarioResaltado] = useState<InventarioResaltado | null>(
     null,
   );
-  const inventarioScrollFilaIdRef = useRef<string | null>(null);
-  const inventarioResaltadoPaginaRef = useRef<string | null>(null);
+  const [scrollFilaId, setScrollFilaId] = useState<string | null>(null);
+  const [resaltadoTokenSynced, setResaltadoTokenSynced] = useState<string | null>(null);
 
-  const filtrosJerarquia: InventarioJerarquiaFiltros = {
-    catalogo_id: searchParams.get("catalogo_id") || undefined,
-    generico_id: searchParams.get("generico_id") || undefined,
-    laboratorio_id: searchParams.get("laboratorio_id") || undefined,
-    producto_id: searchParams.get("producto_id") || undefined,
-  };
+  const filtrosJerarquia: InventarioJerarquiaFiltros = useMemo(
+    () => ({
+      catalogo_id: searchParams.get("catalogo_id") || undefined,
+      generico_id: searchParams.get("generico_id") || undefined,
+      laboratorio_id: searchParams.get("laboratorio_id") || undefined,
+      producto_id: searchParams.get("producto_id") || undefined,
+    }),
+    [searchParams],
+  );
 
   const { data: catalogosResumen = [], isLoading: isLoadingCatalogos, refetch: refetchCatalogos } =
     useCatalogosResumenInventario();
@@ -1928,8 +1932,7 @@ export function VerInventario() {
       .filter((c) => c.laboratorio_id === labId)
       .sort((a, b) => a.nombre_comercial.localeCompare(b.nombre_comercial, "es"));
   }, [
-    productoSeleccionado?.id,
-    productoSeleccionado?.laboratorio_id,
+    productoSeleccionado,
     detalleEsLaboratorio,
     comerciales,
   ]);
@@ -2101,7 +2104,7 @@ export function VerInventario() {
 
   // Escáner de código de barras
   const [barcodeBuffer, setBarcodeBuffer] = useState("");
-  const lastKeyTime = useRef<number>(Date.now());
+  const lastKeyTime = useRef<number>(0);
 
   // Paginación
   const [currentPage, setCurrentPage] = useState(1);
@@ -2149,7 +2152,10 @@ export function VerInventario() {
     router.replace(`/farmamuni/inventario?${params.toString()}`);
   };
 
-  useEffect(() => {
+  const [syncedSearchParams, setSyncedSearchParams] = useState<string | null>(null);
+  const currentSearchParams = searchParams.toString();
+  if (syncedSearchParams !== currentSearchParams) {
+    setSyncedSearchParams(currentSearchParams);
     const vista = searchParams.get("vista");
     if (vista === "lotes") {
       setVistaInventario("lotes");
@@ -2169,7 +2175,7 @@ export function VerInventario() {
       setFiltroProximoVencer(false);
       setFiltroVencidos(false);
     }
-  }, [searchParams]);
+  }
 
   const aplicarFiltroCategoriaVencimiento = (cat: CategoriaVencimientoLote | null) => {
     setFiltroCategoriaVencimiento(cat);
@@ -2285,35 +2291,36 @@ export function VerInventario() {
     activePage * pageSize
   );
 
-  useEffect(() => {
-    if (!inventarioResaltado) {
-      inventarioScrollFilaIdRef.current = null;
-      inventarioResaltadoPaginaRef.current = null;
-      return;
-    }
+  if (!inventarioResaltado) {
+    if (resaltadoTokenSynced !== null) setResaltadoTokenSynced(null);
+    if (scrollFilaId !== null) setScrollFilaId(null);
+  } else {
     const token = `${vistaInventario}:${JSON.stringify(inventarioResaltado)}`;
-    if (inventarioResaltadoPaginaRef.current === token) return;
-    const idx = productosFiltrados.findIndex((p) =>
-      filaCoincideInventarioResaltado(p, vistaInventario, inventarioResaltado),
-    );
-    if (idx < 0) return;
-    inventarioResaltadoPaginaRef.current = token;
-    inventarioScrollFilaIdRef.current = productosFiltrados[idx].id;
-    setCurrentPage(Math.floor(idx / pageSize) + 1);
-  }, [inventarioResaltado, vistaInventario, productosFiltrados, pageSize]);
+    if (resaltadoTokenSynced !== token) {
+      const idx = productosFiltrados.findIndex((p) =>
+        filaCoincideInventarioResaltado(p, vistaInventario, inventarioResaltado),
+      );
+      if (idx >= 0) {
+        setResaltadoTokenSynced(token);
+        setScrollFilaId(productosFiltrados[idx].id);
+        setCurrentPage(Math.floor(idx / pageSize) + 1);
+      }
+    }
+  }
 
   useEffect(() => {
-    const filaId = inventarioScrollFilaIdRef.current;
-    if (!filaId || !inventarioResaltado) return;
-    if (!productosPaginados.some((p) => p.id === filaId)) return;
-    inventarioScrollFilaIdRef.current = null;
-    requestAnimationFrame(() => {
-      document.getElementById(`inventario-fila-${filaId}`)?.scrollIntoView({
+    if (!scrollFilaId || !inventarioResaltado) return;
+    if (!productosPaginados.some((p) => p.id === scrollFilaId)) return;
+    const targetId = scrollFilaId;
+    const raf = requestAnimationFrame(() => {
+      setScrollFilaId(null);
+      document.getElementById(`inventario-fila-${targetId}`)?.scrollIntoView({
         block: "center",
         behavior: "smooth",
       });
     });
-  }, [productosPaginados, inventarioResaltado]);
+    return () => cancelAnimationFrame(raf);
+  }, [scrollFilaId, productosPaginados, inventarioResaltado]);
 
   useEffect(() => {
     if (!productoSeleccionado) return;
@@ -3045,7 +3052,7 @@ export function VerInventario() {
                                             : "text-slate-700 dark:text-slate-300",
                                       )}
                                     >
-                                      {new Date(p.fecha_vencimiento).toLocaleDateString("es-GT")}
+                                      {formatFechaCalendarioGt(p.fecha_vencimiento, { day: "2-digit", month: "2-digit", year: "numeric" })}
                                       {resaltarVencido ? " · Vencido" : ""}
                                     </span>
                                   ) : (

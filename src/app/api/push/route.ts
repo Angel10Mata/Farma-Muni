@@ -1,7 +1,8 @@
-import webpush from "web-push";
 import { NextResponse } from "next/server";
 import { isAdminRole } from "@/lib/user-role";
 import { requireApiSession } from "@/lib/api-session";
+import { createAdminClient } from "@/utils/supabase/admin";
+import { enviarNotificacion } from "@/utils/push/enviar-notificacion";
 
 export async function POST(req: Request) {
   if (process.env.APP_ENV !== "production") {
@@ -26,7 +27,7 @@ export async function POST(req: Request) {
     };
 
     const { title, body: messageBody, url, userId: bodyUserId, broadcast } = body;
-    const { supabase, user, role } = session;
+    const { user, role } = session;
     const isAdmin = isAdminRole(role);
 
     if (broadcast && !isAdmin) {
@@ -37,66 +38,38 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    webpush.setVapidDetails(
-      "mailto:soporte@cermad.com",
-      process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY as string,
-      process.env.VAPID_PRIVATE_KEY as string,
-    );
-
-    let query = supabase.from("push_subscriptions").select("*");
-
+    let targetUserIds: string[] = [];
     if (broadcast && isAdmin) {
-      // todas las suscripciones
+      const admin = createAdminClient();
+      const { data: subs, error } = await admin
+        .from("push_subscriptions")
+        .select("user_id");
+      if (error) {
+        return NextResponse.json({ error: error.message }, { status: 500 });
+      }
+      targetUserIds = Array.from(
+        new Set((subs ?? []).map((s) => s.user_id).filter((id): id is string => Boolean(id))),
+      );
     } else {
-      const targetUserId = bodyUserId && isAdmin ? bodyUserId : user.id;
-      query = query.eq("user_id", targetUserId);
+      targetUserIds = [bodyUserId && isAdmin ? bodyUserId : user.id];
     }
 
-    const { data: subscriptions, error } = await query;
-    if (error) {
-      console.error("Error fetching subscriptions:", error);
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
-
-    if (!subscriptions || subscriptions.length === 0) {
+    if (targetUserIds.length === 0) {
       return NextResponse.json({ message: "No subscriptions found" });
     }
 
-    const payload = JSON.stringify({
-      title: title || "Nueva Notificación",
-      body: messageBody || "Tienes un nuevo mensaje",
-      url: url || "/",
-      icon: "/icon-192x192.png",
-    });
-
-    const sendPromises = subscriptions.map(async (sub) => {
-      const pushSubscription = {
-        endpoint: sub.endpoint,
-        keys: {
-          p256dh: sub.p256dh,
-          auth: sub.auth,
-        },
-      };
-
-      try {
-        await webpush.sendNotification(pushSubscription, payload);
-      } catch (err: unknown) {
-        if (
-          (err as { statusCode?: number }).statusCode === 410 ||
-          (err as { statusCode?: number }).statusCode === 404
-        ) {
-          await supabase.from("push_subscriptions").delete().eq("id", sub.id);
-        } else {
-          console.error("Error sending push to endpoint", sub.id, err);
-        }
-      }
-    });
-
-    await Promise.all(sendPromises);
+    await enviarNotificacion(
+      { userIds: targetUserIds },
+      {
+        title: title || "Nueva Notificación",
+        body: messageBody || "Tienes un nuevo mensaje",
+        url: url || "/farmamuni",
+      },
+    );
 
     return NextResponse.json({
       success: true,
-      message: `Notifications sent to ${subscriptions.length} devices.`,
+      message: `Notifications processed for ${targetUserIds.length} user(s).`,
     });
   } catch (err: unknown) {
     console.error("Push Error: ", err);

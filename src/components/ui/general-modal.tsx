@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Ban as BanNode, Check as CheckNode, Save, Trash, Trash2, X } from "lucide";
@@ -540,20 +540,20 @@ export function ModalShell({
 }) {
   const visible = open ?? isOpen ?? false;
   const resolvedSubtitle = subtitle ?? description;
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const [contentScrollable, setContentScrollable] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!visible) {
+    if (!visible) return;
+    const unlock = lockBodyScroll();
+    return () => {
+      unlock();
       setContentScrollable(false);
-      return;
-    }
-    setContentScrollable(false);
-    return lockBodyScroll();
+    };
   }, [visible]);
 
   if (!visible || !mounted) return null;

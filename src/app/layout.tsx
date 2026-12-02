@@ -48,7 +48,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: APP_LOGO_PATH,
-    apple: APP_LOGO_PATH,
+    apple: "/apple-touch-icon.png",
   },
 };
 

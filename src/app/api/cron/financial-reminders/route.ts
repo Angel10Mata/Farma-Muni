@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/utils/supabase/admin";
-import { sendPushNotification } from "@/utils/pushServer";
+import { enviarNotificacion } from "@/utils/push/enviar-notificacion";
 import { assertCronAuthorized } from "@/lib/api-cron-auth";
 
 export async function GET(request: Request) {
@@ -35,13 +35,13 @@ export async function GET(request: Request) {
         .map((g) => `${g.nombre} (Día ${g.dia_vencimiento})`)
         .join(", ");
 
-      await sendPushNotification(
+      await enviarNotificacion(
+        { roles: ["admin", "super"] },
         {
           title: "⚠️ Recordatorio Financiero",
           body: `Tienes ${gastos.length} cuenta(s) por pagar próxima(s) a vencer: ${gastosMensaje}.`,
           url: "/farmamuni/finanzas",
         },
-        ["admin", "super"],
       );
     }
 

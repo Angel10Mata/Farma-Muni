@@ -57,7 +57,7 @@ export const moduleTableSearchClass =
   "w-full pl-9 pr-4 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 text-base sm:text-sm text-texto-principal placeholder:text-texto-tenue focus:outline-none focus:ring-2 focus:ring-[#8DA78E]/40 transition-all";
 
 export const moduleTableScrollClass =
-  "flex-1 overflow-y-auto custom-scrollbar w-full min-h-[400px]";
+  "flex-1 overflow-y-auto w-full min-h-[400px]";
 
 export const moduleTableEmptyClass =
   "bg-zinc-50 dark:bg-zinc-800/30 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-14 text-center text-texto-tenue font-semibold";

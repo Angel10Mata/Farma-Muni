@@ -71,18 +71,27 @@ export function GraficasFinanzasModal({
   tipo,
   search,
 }: GraficasFinanzasModalProps) {
-  const [periodo, setPeriodo] = useState<PeriodoFinanzasState>(periodoFinanzasInicial);
-  const sincronizadoRef = useRef(false);
+  const initialKey = `${open}-${JSON.stringify(periodoInicial)}`;
+  const [periodoState, setPeriodoState] = useState<{
+    key: string;
+    value: PeriodoFinanzasState;
+  }>(() => ({ key: initialKey, value: periodoInicial }));
 
-  useEffect(() => {
-    if (open && !sincronizadoRef.current) {
-      setPeriodo(periodoInicial);
-      sincronizadoRef.current = true;
-    }
-    if (!open) {
-      sincronizadoRef.current = false;
-    }
-  }, [open, periodoInicial]);
+  const periodo =
+    periodoState.key === initialKey ? periodoState.value : periodoInicial;
+  const setPeriodo = (
+    next:
+      | PeriodoFinanzasState
+      | ((prev: PeriodoFinanzasState) => PeriodoFinanzasState),
+  ) => {
+    setPeriodoState((prev) => {
+      const base = prev.key === initialKey ? prev.value : periodoInicial;
+      return {
+        key: initialKey,
+        value: typeof next === "function" ? next(base) : next,
+      };
+    });
+  };
 
   const { desde, hasta, resumenDesde, resumenHasta } = useMemo(
     () => calcularRangoPeriodoFinanzas(periodo, { diaEsMesCompleto: true }),

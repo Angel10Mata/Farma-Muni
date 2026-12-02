@@ -7,7 +7,7 @@ import {
   formatFechaRecibo,
   formatMonedaRecibo,
 } from "./lib/helpers";
-import type { ItemCarrito } from "./lib/zod";
+import type { ItemCarrito, Venta } from "./lib/zod";
 
 // Datos del comprobante
 export interface ReciboVentaItem {
@@ -270,9 +270,9 @@ export function mapCarritoToReciboItems(carrito: ItemCarrito[]): ReciboVentaItem
 }
 
 export function buildReciboProps(
-  venta: any,
-  detalles: any[],
-  clienteCompleto?: any,
+  venta: Venta,
+  detalles: unknown[],
+  clienteCompleto?: { nombre?: string | null; nit?: string | null } | null,
   extras?: {
     farmacia?: { nombre: string; direccion: string; telefono: string } | null;
     incluyeReceta?: boolean;

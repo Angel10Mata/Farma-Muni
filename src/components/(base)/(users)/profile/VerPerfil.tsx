@@ -202,7 +202,7 @@ export default function VerPerfil({ isOpen, onClose, userId }: VerPerfilProps) {
         </div>
 
         <div
-          className="flex-1 overflow-y-auto px-6 py-4 bg-background/50 custom-scrollbar"
+          className="flex-1 overflow-y-auto px-6 py-4 bg-background/50"
           style={{ height: "calc(100% - 150px)" }}
         >
           {loading ? (

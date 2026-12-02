@@ -172,6 +172,33 @@ export function formatFechaHoraTablaCompactGt(
   return `${partes.fecha} ${partes.hora}`;
 }
 
+export function formatFechaHora24Gt(value: string | null | undefined): string {
+  if (!value) return "\u2014";
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "\u2014";
+
+  const parts = new Intl.DateTimeFormat(LOCALE_GT, {
+    timeZone: TIMEZONE_GT,
+    weekday: "short",
+    day: "2-digit",
+    month: "2-digit",
+    year: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+
+  const weekday = parts.find((p) => p.type === "weekday")?.value ?? "";
+  const day = parts.find((p) => p.type === "day")?.value ?? "";
+  const month = parts.find((p) => p.type === "month")?.value ?? "";
+  const year = parts.find((p) => p.type === "year")?.value ?? "";
+  const hour = parts.find((p) => p.type === "hour")?.value ?? "";
+  const minute = parts.find((p) => p.type === "minute")?.value ?? "";
+
+  return `${formatDiaSemanaCortoGt(weekday)} ${day}/${month}/${year}, ${hour}:${minute}`;
+}
+
 // CONVERSIÓN MES / TIMESTAMPTZ
 
 export function mesCalendarioToTimestamptz(mes: string): string {

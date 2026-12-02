@@ -70,27 +70,6 @@ export function VerUsuarios() {
 
   const roleLabels = ROLE_LABELS;
 
-  const compareUsersByRoleThenName = (
-    a: { nombre?: string | null; rol?: string | null },
-    b: { nombre?: string | null; rol?: string | null },
-  ) => {
-    const roleA = a.rol || "user";
-    const roleB = b.rol || "user";
-    const indexA = ROLE_ORDER.indexOf(roleA as (typeof ROLE_ORDER)[number]);
-    const indexB = ROLE_ORDER.indexOf(roleB as (typeof ROLE_ORDER)[number]);
-    const keyA = indexA >= 0 ? indexA : ROLE_ORDER.length;
-    const keyB = indexB >= 0 ? indexB : ROLE_ORDER.length;
-    if (keyA !== keyB) return keyA - keyB;
-    if (roleA !== roleB) {
-      return roleA.localeCompare(roleB, "es", { sensitivity: "base" });
-    }
-    const nameA = a.nombre || "";
-    const nameB = b.nombre || "";
-    return sortOrder === "asc"
-      ? nameA.localeCompare(nameB, "es", { sensitivity: "base" })
-      : nameB.localeCompare(nameA, "es", { sensitivity: "base" });
-  };
-
   const availableRoles = useMemo(() => {
     if (!users) return [];
     const roles = Array.from(new Set(users.map((u) => u.rol))).filter(Boolean);
@@ -99,6 +78,27 @@ export function VerUsuarios() {
 
   const filteredUsers = useMemo(() => {
     if (!users) return [];
+
+    const compareByRoleThenName = (
+      a: { nombre?: string | null; rol?: string | null },
+      b: { nombre?: string | null; rol?: string | null },
+    ) => {
+      const roleA = a.rol || "user";
+      const roleB = b.rol || "user";
+      const indexA = ROLE_ORDER.indexOf(roleA as (typeof ROLE_ORDER)[number]);
+      const indexB = ROLE_ORDER.indexOf(roleB as (typeof ROLE_ORDER)[number]);
+      const keyA = indexA >= 0 ? indexA : ROLE_ORDER.length;
+      const keyB = indexB >= 0 ? indexB : ROLE_ORDER.length;
+      if (keyA !== keyB) return keyA - keyB;
+      if (roleA !== roleB) {
+        return roleA.localeCompare(roleB, "es", { sensitivity: "base" });
+      }
+      const nameA = a.nombre || "";
+      const nameB = b.nombre || "";
+      return sortOrder === "asc"
+        ? nameA.localeCompare(nameB, "es", { sensitivity: "base" })
+        : nameB.localeCompare(nameA, "es", { sensitivity: "base" });
+    };
 
     return users
       .filter((u) => {
@@ -110,7 +110,7 @@ export function VerUsuarios() {
       })
       .sort((a, b) => {
         if (roleFilter === "all") {
-          return compareUsersByRoleThenName(a, b);
+          return compareByRoleThenName(a, b);
         }
         const nameA = a.nombre || "";
         const nameB = b.nombre || "";

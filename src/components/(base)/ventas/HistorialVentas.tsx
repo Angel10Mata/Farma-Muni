@@ -30,6 +30,7 @@ import {
 } from "./lib/helpers";
 import { fechaCalendarioGt, ultimoDiaMesCalendario } from "@/lib/fechas-gt";
 import { useHistorialVentas } from "./lib/hooks";
+import type { Venta } from "./lib/zod";
 import {
   obtenerCorteCajaDiario,
   obtenerReporteVentasMes,
@@ -68,8 +69,8 @@ import {
 
 interface HistorialVentasProps {
   mostrarInformesAdmin?: boolean;
-  onPrint: (venta: any, detalles: any) => void;
-  onShareWhatsApp: (venta: any) => void;
+  onPrint: (venta: Venta, detalles: unknown[]) => void;
+  onShareWhatsApp: (venta: Venta) => void;
 }
 
 // Fecha legible en la tabla
@@ -143,11 +144,11 @@ export function HistorialVentas({
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(15);
 
-  const [ventaDetalleSeleccionada, setVentaDetalleSeleccionada] = useState<any | null>(null);
+  const [ventaDetalleSeleccionada, setVentaDetalleSeleccionada] = useState<Venta | null>(null);
 
   // Filtrar ventas
   const query = busquedaHistorial.toLowerCase();
-  let filtered = historialData.filter(v => {
+  const filtered = historialData.filter(v => {
     // 1. Texto (recibo, notas, cliente)
     const matchesQuery = !query || 
       (v.numero_recibo && v.numero_recibo.toString().includes(query)) ||

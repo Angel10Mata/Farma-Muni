@@ -1,5 +1,4 @@
 import { MetadataRoute } from "next";
-import { APP_LOGO_PATH } from "@/lib/app-config";
 
 // App instalable (PWA)
 export default function manifest(): MetadataRoute.Manifest {
@@ -15,15 +14,27 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#000000",
     icons: [
       {
-        src: APP_LOGO_PATH,
-        sizes: "64x64 192x192 512x512",
-        type: "image/webp",
+        src: "/icon-192x192.png",
+        sizes: "192x192",
+        type: "image/png",
         purpose: "any",
       },
       {
-        src: APP_LOGO_PATH,
-        sizes: "64x64 192x192 512x512",
-        type: "image/webp",
+        src: "/icon-192x192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "maskable",
+      },
+      {
+        src: "/icon-512x512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icon-512x512.png",
+        sizes: "512x512",
+        type: "image/png",
         purpose: "maskable",
       },
     ],

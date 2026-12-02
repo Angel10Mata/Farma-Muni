@@ -218,7 +218,7 @@ function hojaFormaPago(
     "Forma de pago",
     encabezadoOpts(reporte, meta),
   );
-  let r = tituloSeccion(ws, filaInicio, "Forma de pago");
+  const r = tituloSeccion(ws, filaInicio, "Forma de pago");
 
   encabezadoTabla(ws, r, ["FORMA", "VENTAS", "MONTO"]);
   cuerpoTabla(ws, r + 1, [
@@ -302,7 +302,7 @@ function hojaAnuladas(
   meta: MetaInforme,
 ) {
   const { ws, filaInicio } = hojaConEncabezado(wb, "Anuladas", encabezadoOpts(reporte, meta));
-  let r = tituloSeccion(ws, filaInicio, "Ventas anuladas");
+  const r = tituloSeccion(ws, filaInicio, "Ventas anuladas");
 
   if (!reporte.anulaciones.length) {
     ws.mergeCells(r, 1, r, 8);
@@ -435,7 +435,7 @@ function hojaMasVendidos(
     "Más vendidos",
     encabezadoOpts(reporte, meta),
   );
-  let r = tituloSeccion(ws, filaInicio, "Medicamentos más vendidos (vigentes)");
+  const r = tituloSeccion(ws, filaInicio, "Medicamentos más vendidos (vigentes)");
 
   const items = reporte.topProductos;
   if (!items.length) {

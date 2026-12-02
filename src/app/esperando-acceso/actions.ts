@@ -2,21 +2,23 @@
 
 import { createClient } from "@/utils/supabase/server";
 import { headers } from "next/headers";
-import { sendPushToRoles } from "@/utils/push-utils";
+import { enviarNotificacion } from "@/utils/push/enviar-notificacion";
 
 // Aviso a administradores
-async function notifySpecialRoles(userName: string, isResend: boolean) {
-  const roles = ["super"];
+async function notifySpecialRoles(userName: string, isResend: boolean, excluirUserId: string) {
   const title = isResend ? "Nueva Solicitud de Acceso" : "Usuario Esperando Acceso";
-  const body = isResend 
+  const body = isResend
     ? `${userName} ha vuelto a enviar su solicitud para autorizar este dispositivo.`
     : `${userName} está en la pantalla de espera de autorización de dispositivo.`;
-  
-  await sendPushToRoles(roles, {
-    title,
-    body,
-    url: "/farmamuni/admin/dispositivos" // Assuming this is where admins manage devices
-  });
+
+  await enviarNotificacion(
+    { roles: ["super"], excluirUserId },
+    {
+      title,
+      body,
+      url: "/farmamuni/admin/dispositivos",
+    },
+  );
 }
 
 // Consultar si ya hay solicitud
@@ -66,7 +68,7 @@ export async function createDeviceRequest() {
   // Avisar que llegó o reenvió la solicitud
   const { data: profile } = await supabase.from("profiles").select("nombre").eq("id", user.id).maybeSingle();
   const userName = profile?.nombre || user.email?.split("@")[0] || "Usuario";
-  await notifySpecialRoles(userName, true);
+  await notifySpecialRoles(userName, true, user.id);
 
   return { success: true };
 }
@@ -83,5 +85,5 @@ export async function notifyAdminsOfArrival() {
   const { data: profile } = await supabase.from("profiles").select("nombre").eq("id", user.id).maybeSingle();
   const userName = profile?.nombre || user.email?.split("@")[0] || "Usuario";
   
-  await notifySpecialRoles(userName, false);
+  await notifySpecialRoles(userName, false, user.id);
 }

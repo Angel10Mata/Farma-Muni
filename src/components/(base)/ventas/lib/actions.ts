@@ -12,8 +12,7 @@ import {
 } from "./zod";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
-import { sendPushNotification } from "@/utils/pushServer";
-import { sendPushToRoles, sendPushToUsers } from "@/utils/push-utils";
+import { enviarNotificacion } from "@/utils/push/enviar-notificacion";
 import {
   esRebajaDePrecio,
   fechaVentaCalendarioGt,
@@ -767,6 +766,7 @@ export async function crearVenta(params: {
 
     const productoIdsVendidos = [...new Set(items.map((i) => i.producto_id))];
     const genericosNotificados = new Set<string>();
+    const genericosBajoMinimo: Array<{ nombre: string; stock: number; minimo: number }> = [];
     for (const productoId of productoIdsVendidos) {
       const { data: comercial } = await supabase
         .from("v_inv_comerciales")
@@ -784,17 +784,31 @@ export async function crearVenta(params: {
 
       if (generico?.bajo_minimo) {
         genericosNotificados.add(genericoId);
-        const stock = Number(generico.stock_vendible) || 0;
-        const minimo = Number(generico.stock_minimo) || 0;
-        await sendPushNotification(
-          {
-            title: "⚠️ Alerta de Inventario",
-            body: `El genérico "${generico.generico_nombre}" está bajo el mínimo (${stock} vendibles, mínimo ${minimo}).`,
-            url: "/farmamuni/inventario",
-          },
-          ["all"],
-        );
+        genericosBajoMinimo.push({
+          nombre: String(generico.generico_nombre || "Producto"),
+          stock: Number(generico.stock_vendible) || 0,
+          minimo: Number(generico.stock_minimo) || 0,
+        });
       }
+    }
+
+    if (genericosBajoMinimo.length > 0) {
+      const body =
+        genericosBajoMinimo.length === 1
+          ? `El genérico "${genericosBajoMinimo[0].nombre}" está bajo el mínimo (${genericosBajoMinimo[0].stock} vendibles, mínimo ${genericosBajoMinimo[0].minimo}).`
+          : `${genericosBajoMinimo.length} genéricos quedaron bajo el mínimo: ${genericosBajoMinimo.map((g) => g.nombre).join(", ")}.`;
+
+      void enviarNotificacion(
+        {
+          roles: ["super", "admin", "inventario"],
+          excluirUserId: user.id,
+        },
+        {
+          title: "⚠️ Alerta de Inventario",
+          body,
+          url: "/farmamuni/inventario",
+        },
+      );
     }
 
     // Revalidar rutas para refrescar cache
@@ -807,11 +821,11 @@ export async function crearVenta(params: {
       venta_id: venta.id,
       numero_recibo: venta.numero_recibo,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error en crearVenta:", error);
     return {
       success: false,
-      error: error.message || "Error desconocido al procesar la venta."
+      error: error instanceof Error ? error.message : "Error desconocido al procesar la venta."
     };
   }
 }
@@ -1567,7 +1581,7 @@ export async function obtenerCorteCajaDiario(
       (id) => !ventaIds.includes(id),
     );
 
-    let ventasAnuladasLookup = [...ventas];
+    const ventasAnuladasLookup = [...ventas];
     if (ventasAnuladasExtra.length > 0) {
       for (const loteIds of enLotes(ventasAnuladasExtra)) {
         const { data: extra, error: extraError } = await supabase
@@ -1704,7 +1718,7 @@ export async function obtenerDetalleVenta(ventaId: string) {
     if (error) throw new Error(error.message);
 
     return data || [];
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error en obtenerDetalleVenta:", error);
     throw new Error("No se pudo obtener el detalle de la venta.");
   }
@@ -1903,11 +1917,14 @@ export async function autorizarRebajaConCredencialesAdmin(
       return { success: false as const, error: updateError.message };
     }
 
-    await sendPushToUsers([solicitud.solicitante_id], {
-      title: "Rebaja autorizada",
-      body: "Un administrador confirmó los precios. Ya puedes cobrar de nuevo.",
-      url: "/farmamuni/ventas",
-    });
+    await enviarNotificacion(
+      { userIds: [solicitud.solicitante_id], excluirUserId: credenciales.adminUserId },
+      {
+        title: "Rebaja autorizada",
+        body: "Un administrador confirmó los precios. Ya puedes cobrar de nuevo.",
+        url: "/farmamuni/ventas",
+      },
+    );
 
     revalidatePath("/farmamuni/ventas");
     return { success: true as const };
@@ -2004,11 +2021,14 @@ export async function crearSolicitudRebaja(payload: unknown) {
     const nombreVendedor = perfil?.nombre?.trim() || "Un vendedor";
     const totalFmt = parsed.data.payload.total.toFixed(2);
 
-    await sendPushToRoles(["admin", "super"], {
-      title: "Rebaja pendiente de confirmar",
-      body: `${nombreVendedor} solicita autorizar precios (Q${totalFmt}).`,
-      url: `/farmamuni/ventas?autorizarRebaja=${row.id}`,
-    });
+    await enviarNotificacion(
+      { roles: ["admin", "super"], excluirUserId: user.id },
+      {
+        title: "Rebaja pendiente de confirmar",
+        body: `${nombreVendedor} solicita autorizar precios (Q${totalFmt}).`,
+        url: `/farmamuni/ventas?autorizarRebaja=${row.id}`,
+      },
+    );
 
     revalidatePath("/farmamuni/ventas");
 
@@ -2176,11 +2196,14 @@ export async function aprobarSolicitudRebaja(solicitudId: string) {
       return { success: false as const, error: updateError.message };
     }
 
-    await sendPushToUsers([solicitud.solicitante_id], {
-      title: "Rebaja autorizada",
-      body: "Un administrador aprobó los precios. Ya puedes continuar el cobro.",
-      url: "/farmamuni/ventas",
-    });
+    await enviarNotificacion(
+      { userIds: [solicitud.solicitante_id], excluirUserId: user.id },
+      {
+        title: "Rebaja autorizada",
+        body: "Un administrador aprobó los precios. Ya puedes continuar el cobro.",
+        url: "/farmamuni/ventas",
+      },
+    );
 
     revalidatePath("/farmamuni/ventas");
 
@@ -2238,13 +2261,16 @@ export async function rechazarSolicitudRebaja(
       return { success: false as const, error: updateError.message };
     }
 
-    await sendPushToUsers([solicitud.solicitante_id], {
-      title: "Rebaja rechazada",
-      body: motivoLimpio
-        ? motivoLimpio
-        : "Un administrador rechazó los precios modificados.",
-      url: "/farmamuni/ventas",
-    });
+    await enviarNotificacion(
+      { userIds: [solicitud.solicitante_id], excluirUserId: user.id },
+      {
+        title: "Rebaja rechazada",
+        body: motivoLimpio
+          ? motivoLimpio
+          : "Un administrador rechazó los precios modificados.",
+        url: "/farmamuni/ventas",
+      },
+    );
 
     revalidatePath("/farmamuni/ventas");
 

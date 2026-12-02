@@ -82,6 +82,18 @@ export function UserProvider({
     fetchProfile();
   }, [user, supabase]);
 
+  useEffect(() => {
+    if (!user?.id) return;
+    if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
+
+    navigator.serviceWorker
+      .register("/sw.js", { scope: "/" })
+      .then((reg) => reg.update().catch(() => undefined))
+      .catch((err) => {
+        console.error("Error registrando Service Worker:", err);
+      });
+  }, [user?.id]);
+
   const metadata = user?.user_metadata || {};
   const realRole = profileRole || metadata.rol || user?.role || "authenticated";
   const effectiveRole = simulatedRole || realRole;

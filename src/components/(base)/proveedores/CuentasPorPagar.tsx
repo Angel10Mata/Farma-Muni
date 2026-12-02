@@ -15,6 +15,7 @@ import {
 import { InsigniaPagoVencidoCompra } from "./InsigniaPagoVencidoCompra";
 import { AbonoModal } from "./modals/AbonoModal";
 import { fmtQ } from "@/lib/utils";
+import { formatFechaHora24Gt } from "@/lib/fechas-gt";
 import { useRegistrarAbonoCompra } from "./lib/hooks";
 import {
   moduleTableBodyClass,
@@ -141,9 +142,7 @@ export function CuentasPorPagar({ compras, cargarDatos }: CuentasPorPagarProps) 
                   </tr>
                 ) : (
                   cuentasPaginadas.map((c) => {
-                    const dateStr = new Date(c.created_at).toLocaleDateString("es-GT", {
-                      day: "2-digit", month: "short", year: "numeric"
-                    });
+                    const dateStr = formatFechaHora24Gt(c.created_at);
                     const saldoCompra = saldoPendienteCompra(c);
                     const vencido = compraPagoVencido(c);
 
@@ -212,11 +211,8 @@ export function CuentasPorPagar({ compras, cargarDatos }: CuentasPorPagarProps) 
             </div>
           ) : (
             cuentasPaginadas.map((c) => {
-              const dateStr = new Date(c.created_at).toLocaleDateString("es-GT", {
-                day: "2-digit", month: "short", year: "numeric"
-              });
-              const abonos = c.fin_transacciones?.filter((t:any) => t.categoria === "pago_proveedor").reduce((sum:number, t:any) => sum + Math.abs(Number(t.monto)), 0) || 0;
-              const saldoCompra = Math.max(0, c.total - abonos);
+              const dateStr = formatFechaHora24Gt(c.created_at);
+              const saldoCompra = saldoPendienteCompra(c);
               
               const daysElapsed = Math.floor((Date.now() - new Date(c.created_at).getTime()) / (1000 * 60 * 60 * 24));
               const isVencido = daysElapsed > 30;

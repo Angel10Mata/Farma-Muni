@@ -78,8 +78,8 @@ function VerVentasInner({
   const reciboCaptureRef = useRef<HTMLDivElement>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isSavingDetalle, setIsSavingDetalle] = useState(false);
-  const [ventaDetalleSeleccionada, setVentaDetalleSeleccionada] = useState<any>(null);
-  const [detallesDeVenta, setDetallesDeVenta] = useState<any[]>([]);
+  const [ventaDetalleSeleccionada, setVentaDetalleSeleccionada] = useState<Venta | null>(null);
+  const [detallesDeVenta, setDetallesDeVenta] = useState<unknown[]>([]);
   const [editingDetalleId, setEditingDetalleId] = useState<string | null>(null);
   const [editingDetalleQty, setEditingDetalleQty] = useState<number>(0);
   const [editingDetallePrice, setEditingDetallePrice] = useState<number>(0);
@@ -316,7 +316,7 @@ function VerVentasInner({
       ventas.setCarrito(nuevosItemsCarrito);
       
       if (venta.cliente_id) {
-        const cliente = dataMaster.clientes.find((c: any) => c.id === venta.cliente_id);
+        const cliente = dataMaster.clientes.find((c) => c.id === venta.cliente_id);
         if (cliente) {
           ventas.setClienteSeleccionado(cliente as Cliente);
           ventas.setClienteBusqueda(cliente.nombre);
@@ -340,7 +340,7 @@ function VerVentasInner({
     }
   };
 
-  const exportarReciboPdfVenta = async (venta: Venta, detalles: any[]) => {
+  const exportarReciboPdfVenta = async (venta: Venta, detalles: unknown[]) => {
     try {
       const settings = await obtenerFarmaciaReciboSettings();
       const lineas = lineasReciboDesdeEntrada(detalles);
@@ -350,7 +350,11 @@ function VerVentasInner({
     }
   };
 
-  const shareWhatsAppAsImage = async (venta: any, detalles: any[], clienteCompleto?: any) => {
+  const shareWhatsAppAsImage = async (
+    venta: Venta,
+    detalles: unknown[],
+    clienteCompleto?: { nombre?: string | null; nit?: string | null } | null,
+  ) => {
     try {
       const code = codigoReciboVenta(venta);
       const clientName = clienteCompleto?.nombre || venta.ven_clientes?.nombre || "Consumidor final";
@@ -394,7 +398,7 @@ function VerVentasInner({
     }
   }, [ventas.ticketParaImprimir]);
 
-  const handleImprimirVenta = async (venta: Venta, detalles?: any[]) => {
+  const handleImprimirVenta = async (venta: Venta, detalles?: unknown[]) => {
     try {
       setIsLoading(true);
       let details = detalles;
@@ -560,9 +564,11 @@ function VerVentasInner({
                 morphTo={PrinterNode}
                 morphOnHover={false}
                 onClick={() => {
+                  const modalData = ventas.reciboModalData;
+                  if (!modalData) return;
                   handleImprimirVenta(
-                    ventas.reciboModalData.venta,
-                    ventas.reciboModalData.reciboItems ?? ventas.reciboModalData.detalles,
+                    modalData.venta,
+                    modalData.reciboItems ?? modalData.detalles,
                   );
                 }}
                 className="w-auto shrink-0"
@@ -573,12 +579,14 @@ function VerVentasInner({
                 morphFrom={FileDownNode}
                 morphTo={FileDownNode}
                 morphOnHover={false}
-                onClick={() =>
+                onClick={() => {
+                  const modalData = ventas.reciboModalData;
+                  if (!modalData) return;
                   exportarReciboPdfVenta(
-                    ventas.reciboModalData.venta,
-                    ventas.reciboModalData.reciboItems ?? ventas.reciboModalData.detalles,
-                  )
-                }
+                    modalData.venta,
+                    modalData.reciboItems ?? modalData.detalles,
+                  );
+                }}
                 className="w-auto shrink-0"
               />
               <SigetActionButton
@@ -587,13 +595,15 @@ function VerVentasInner({
                 morphFrom={MessageCircleNode}
                 morphTo={MessageCircleNode}
                 morphOnHover={false}
-                onClick={() =>
+                onClick={() => {
+                  const modalData = ventas.reciboModalData;
+                  if (!modalData) return;
                   shareWhatsAppAsImage(
-                    ventas.reciboModalData.venta,
-                    ventas.reciboModalData.reciboItems ?? ventas.reciboModalData.detalles,
-                    ventas.reciboModalData.clienteCompleto,
-                  )
-                }
+                    modalData.venta,
+                    modalData.reciboItems ?? modalData.detalles,
+                    modalData.clienteCompleto,
+                  );
+                }}
                 className="w-auto shrink-0"
               />
               <SigetActionButton

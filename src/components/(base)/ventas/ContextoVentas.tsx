@@ -25,7 +25,7 @@ import {
   mensajeCreditoVencidoCliente,
   validarCarritoPrecioCosto,
 } from "./lib/helpers";
-import { mapCarritoToReciboItems } from "./ReciboVenta";
+import { mapCarritoToReciboItems, type ReciboVentaItem } from "./ReciboVenta";
 import type { LoteAsignadoVenta } from "./lib/lotes-venta";
 import {
   refrescarQueriesRebajaVentas,
@@ -37,6 +37,14 @@ import {
   categoriaVencimientoLote,
   diasRestantesVencimientoGt,
 } from "@/lib/vencimientos-gt";
+
+export interface ReciboModalPayload {
+  venta: Venta;
+  detalles: unknown[];
+  reciboItems?: ReciboVentaItem[];
+  clienteCompleto?: { nombre?: string | null; nit?: string | null } | null;
+  incluyeReceta?: boolean;
+}
 
 // Estado compartido del punto de venta
 interface VentasContextType {
@@ -93,12 +101,12 @@ interface VentasContextType {
   setAnimateCart: React.Dispatch<React.SetStateAction<boolean>>;
 
   // Recibos e impresión
-  ticketParaImprimir: any;
-  setTicketParaImprimir: React.Dispatch<React.SetStateAction<any>>;
-  reciboCaptura: any;
-  setReciboCaptura: React.Dispatch<React.SetStateAction<any>>;
-  reciboModalData: any;
-  setReciboModalData: React.Dispatch<React.SetStateAction<any>>;
+  ticketParaImprimir: ReciboModalPayload | null;
+  setTicketParaImprimir: React.Dispatch<React.SetStateAction<ReciboModalPayload | null>>;
+  reciboCaptura: ReciboModalPayload | null;
+  setReciboCaptura: React.Dispatch<React.SetStateAction<ReciboModalPayload | null>>;
+  reciboModalData: ReciboModalPayload | null;
+  setReciboModalData: React.Dispatch<React.SetStateAction<ReciboModalPayload | null>>;
 
   // Acciones del carrito y cobro
   handleAgregarAlCarrito: (
@@ -218,9 +226,9 @@ export function VentasProvider({
   const [ultimaVentaIncluyeReceta, setUltimaVentaIncluyeReceta] = useState(false);
 
   // Recibos e impresión
-  const [ticketParaImprimir, setTicketParaImprimir] = useState<any>(null);
-  const [reciboCaptura, setReciboCaptura] = useState<any>(null);
-  const [reciboModalData, setReciboModalData] = useState<any>(null);
+  const [ticketParaImprimir, setTicketParaImprimir] = useState<ReciboModalPayload | null>(null);
+  const [reciboCaptura, setReciboCaptura] = useState<ReciboModalPayload | null>(null);
+  const [reciboModalData, setReciboModalData] = useState<ReciboModalPayload | null>(null);
 
   // Rebajas (espera de admin)
   const [solicitudRebajaId, setSolicitudRebajaId] = useState<string | null>(null);

@@ -122,27 +122,30 @@ export const CustomDatePicker = ({
   };
 
   const parsedDate = getParsedDate();
+  const [syncedValue, setSyncedValue] = useState(value);
   const [navMonth, setNavMonth] = useState(parsedDate.getMonth());
   const [navYear, setNavYear] = useState(parsedDate.getFullYear());
   const [yearRangeStart, setYearRangeStart] = useState(parsedDate.getFullYear() - 4);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  if (syncedValue !== value) {
+    setSyncedValue(value);
     const p = getParsedDate();
     setNavMonth(p.getMonth());
     setNavYear(p.getFullYear());
     setYearRangeStart(p.getFullYear() - 4);
-  }, [value]);
+  }
 
-  useEffect(() => {
+  const [prevOpenGran, setPrevOpenGran] = useState(`${isOpen}-${granularity}`);
+  const currentOpenGran = `${isOpen}-${granularity}`;
+  if (prevOpenGran !== currentOpenGran) {
+    setPrevOpenGran(currentOpenGran);
     if (!isOpen) {
       setViewMode(granularity === "month" ? "months" : "days");
-      return;
-    }
-    if (granularity === "month") {
+    } else if (granularity === "month") {
       setViewMode("months");
     }
-  }, [isOpen, granularity]);
+  }
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {

@@ -247,10 +247,8 @@ export function VerDashboard() {
   const router = useRouter();
 
   useEffect(() => {
-    if (isDemoMode) {
-      setLowStockCount(DEMO_LOW_STOCK_COUNT);
-      return;
-    }
+    if (isDemoMode) return;
+    let cancelled = false;
     const fetchLowStock = async () => {
       const supabase = createClient();
       const { data, error } = await supabase
@@ -258,14 +256,19 @@ export function VerDashboard() {
         .select("generico_id")
         .eq("activo", true)
         .eq("bajo_minimo", true);
-      if (data) {
+      if (!cancelled && data) {
         setLowStockCount(data.length);
       } else if (error) {
         console.error("Error fetching low stock:", error);
       }
     };
     void fetchLowStock();
+    return () => {
+      cancelled = true;
+    };
   }, [isDemoMode]);
+
+  const effectiveLowStockCount = isDemoMode ? DEMO_LOW_STOCK_COUNT : lowStockCount;
 
   const isSuperOrAdmin = ["super", "admin"].includes(effectiveRole);
   const roleLoaded = effectiveRole !== "authenticated";
@@ -319,7 +322,7 @@ export function VerDashboard() {
       key={mod.id}
       mod={mod}
       index={index}
-      lowStockCount={lowStockCount}
+      lowStockCount={effectiveLowStockCount}
       onNavigate={handleCardClick}
       featured={featured}
     />

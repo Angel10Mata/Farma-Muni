@@ -14,11 +14,14 @@ export function VerAdmin() {
   const [pendingDevices, setPendingDevices] = useState(0);
 
   useEffect(() => {
-    if (!isSuper) {
-      setPendingDevices(0);
-      return;
-    }
-    void getPendingDevicesCount().then((c) => setPendingDevices(c ?? 0));
+    if (!isSuper) return;
+    let cancelled = false;
+    void getPendingDevicesCount().then((c) => {
+      if (!cancelled) setPendingDevices(c ?? 0);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [isSuper]);
 
   return (

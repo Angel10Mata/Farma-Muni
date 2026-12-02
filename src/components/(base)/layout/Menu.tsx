@@ -118,6 +118,23 @@ export default function Menu({ isOpen, setIsOpen, user }: MenuProps) {
     });
 
     if (result.isConfirmed) {
+      try {
+        if (typeof window !== "undefined" && "serviceWorker" in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          const sub = await reg?.pushManager.getSubscription();
+          if (sub) {
+            await fetch("/api/push/subscribe", {
+              method: "DELETE",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ endpoint: sub.endpoint }),
+            }).catch(() => undefined);
+            await sub.unsubscribe().catch(() => undefined);
+          }
+        }
+      } catch {
+        // Continuar con el cierre de sesión aunque falle la desuscripción push
+      }
+
       const supabase = createClient();
       await supabase.auth.signOut();
       window.location.replace("/login");

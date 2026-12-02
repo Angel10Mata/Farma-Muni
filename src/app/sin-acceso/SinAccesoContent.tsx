@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 // Pantalla sin permiso al módulo
 export default function SinAccesoContent() {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   if (!mounted) return null;
 

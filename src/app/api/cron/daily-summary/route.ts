@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/utils/supabase/admin";
-import { sendPushNotification } from "@/utils/pushServer";
+import { enviarNotificacion } from "@/utils/push/enviar-notificacion";
 import { assertCronAuthorized } from "@/lib/api-cron-auth";
 import { obtenerResumenLotesVencimiento } from "@/lib/resumen-lotes-vencimiento";
 
@@ -50,13 +50,13 @@ export async function GET(request: Request) {
         ? ` ${lotesPorVencer30} lote(s) vencen en los próximos 30 días.`
         : "";
 
-    await sendPushNotification(
+    await enviarNotificacion(
+      { roles: ["admin", "super"] },
       {
         title: "📊 Corte de Caja Diario",
         body: `Se realizaron ${totalVentas} ventas hoy con un total de Q${totalIngresos.toFixed(2)}.${parteVenc}`,
         url: "/farmamuni/finanzas",
       },
-      ["admin", "super"],
     );
 
     return NextResponse.json({

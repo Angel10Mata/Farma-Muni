@@ -147,8 +147,15 @@
 }
 
 @layer base {
+  html,
+  body,
   * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     @apply border-border outline-ring/50;
+  }
+  *::-webkit-scrollbar {
+    display: none;
   }
   button, [role="button"], a[href] {
     cursor: pointer;
@@ -365,24 +372,5 @@ input[type=number] {
 
 .scrollbar-hidden::-webkit-scrollbar {
   display: none;
-}
-
-.custom-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(141, 167, 142, 0.45) transparent;
-}
-
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(141, 167, 142, 0.45);
-  border-radius: 9999px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
 }
 

@@ -53,9 +53,15 @@ export async function obtenerResumenCreditos(): Promise<CreditoResumen[]> {
     }
 
     // Abonos y cargos de esas ventas
-    const ventasIds = ventasData ? ventasData.map((v: any) => v.id) : [];
-    let transaccionesData: any[] = [];
-    
+    const ventasIds = ventasData ? ventasData.map((v) => String(v.id)) : [];
+    type TransaccionCreditoRow = {
+      venta_id: string | null;
+      monto: number | string | null;
+      categoria: string | null;
+      fecha_movimiento: string | null;
+    };
+    let transaccionesData: TransaccionCreditoRow[] = [];
+
     if (ventasIds.length > 0) {
       // Consultar en lotes
       const CHUNK_SIZE = 200;
@@ -69,26 +75,27 @@ export async function obtenerResumenCreditos(): Promise<CreditoResumen[]> {
 
         if (chunkError) throw new Error(chunkError.message);
         if (chunkData) {
-          transaccionesData = [...transaccionesData, ...chunkData];
+          transaccionesData = [
+            ...transaccionesData,
+            ...(chunkData as TransaccionCreditoRow[]),
+          ];
         }
       }
     }
 
     // Agrupar por venta
-    const transaccionesPorVenta = new Map<string, any[]>();
-    if (transaccionesData) {
-      for (const t of transaccionesData) {
-        if (!t.venta_id) continue;
-        const current = transaccionesPorVenta.get(t.venta_id) || [];
-        current.push(t);
-        transaccionesPorVenta.set(t.venta_id, current);
-      }
+    const transaccionesPorVenta = new Map<string, TransaccionCreditoRow[]>();
+    for (const t of transaccionesData) {
+      if (!t.venta_id) continue;
+      const current = transaccionesPorVenta.get(t.venta_id) || [];
+      current.push(t);
+      transaccionesPorVenta.set(t.venta_id, current);
     }
 
     const clientCreditosMap = new Map<string, CreditoResumen>();
 
     if (clientesData) {
-      clientesData.forEach((row: any) => {
+      clientesData.forEach((row) => {
         clientCreditosMap.set(row.id, {
           cliente_id: row.id,
           nombre: row.nombre || "Cliente sin nombre",
@@ -107,7 +114,7 @@ export async function obtenerResumenCreditos(): Promise<CreditoResumen[]> {
     }
 
     if (ventasData) {
-      ventasData.forEach((v: any) => {
+      ventasData.forEach((v) => {
         if (!v.cliente_id) return;
         const c = clientCreditosMap.get(v.cliente_id);
         if (!c) return;
@@ -115,7 +122,7 @@ export async function obtenerResumenCreditos(): Promise<CreditoResumen[]> {
         c.total_consumido += v.total || 0;
 
         const transacciones = transaccionesPorVenta.get(v.id) || [];
-        const abonos = transacciones.reduce((sum: number, t: any) => sum + Number(t.monto), 0);
+        const abonos = transacciones.reduce((sum: number, t) => sum + Number(t.monto ?? 0), 0);
 
         const saldoVenta = Math.max(0, (v.total || 0) - abonos);
         c.saldo_pendiente += saldoVenta;
@@ -168,7 +175,7 @@ export async function obtenerResumenCreditos(): Promise<CreditoResumen[]> {
     });
 
     return resultado;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error en obtenerResumenCreditos:", error);
     throw new Error("No se pudieron cargar los créditos.");
   }

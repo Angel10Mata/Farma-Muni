@@ -36,25 +36,20 @@ export function MorphHoverIcon({
   hovered,
 }: MorphHoverIconProps) {
   const morphRef = useRef<MorphHandle>(null);
-  const fromRef = useRef(from);
-  const toRef = useRef(to);
   const [localHovered, setLocalHovered] = useState(false);
   const active = hovered ?? localHovered;
-
-  fromRef.current = from;
-  toRef.current = to;
 
   useEffect(() => {
     const handle = morphRef.current;
     if (!handle) return;
 
     if (active) {
-      handle.morphTo(toRef.current, spring);
+      handle.morphTo(to, spring);
       return;
     }
 
-    handle.morphTo(fromRef.current, spring);
-  }, [active, spring]);
+    handle.morphTo(from, spring);
+  }, [active, spring, from, to]);
 
   return (
     <span

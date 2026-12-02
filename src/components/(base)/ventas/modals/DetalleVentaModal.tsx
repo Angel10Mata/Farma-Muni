@@ -25,10 +25,24 @@ import { codigoReciboVenta, resumenAccionBitacoraVenta } from "../lib/helpers";
 const PERMITIR_EDICION_LINEAS_HISTORIAL = false;
 import { formatFechaHoraTablaCompactGt } from "@/lib/fechas-gt";
 
+import type { Venta } from "../lib/zod";
+
+interface DetalleVentaItemRow {
+  id: string;
+  producto_id: string;
+  cantidad: number;
+  precio_aplicado: number;
+  subtotal: number;
+  inv_productos?: {
+    nombre?: string;
+    imagen_url?: string | null;
+  } | null;
+}
+
 interface DetalleVentaModalProps {
-  venta: any;
+  venta: Venta;
   onClose: () => void;
-  onPrint: (venta: any, detalles: any) => void;
+  onPrint: (venta: Venta, detalles: unknown[]) => void;
 }
 
 export function DetalleVentaModal({ venta, onClose, onPrint }: DetalleVentaModalProps) {
@@ -58,7 +72,7 @@ export function DetalleVentaModal({ venta, onClose, onPrint }: DetalleVentaModal
   const isSavingDetalle = isEditando || isEliminando;
 
   // Editar o quitar líneas
-  const handleSaveDetalleVentaDirecto = (detalle: any) => {
+  const handleSaveDetalleVentaDirecto = (detalle: DetalleVentaItemRow) => {
     setPromptModal({
       isOpen: true,
       message: `Modificación de venta.\nProducto: ${detalle.inv_productos?.nombre}\nCant anterior: ${detalle.cantidad}, Cant nueva: ${editingDetalleQty}\n\nIngresa el motivo (obligatorio para bitácora):`,
@@ -84,7 +98,7 @@ export function DetalleVentaModal({ venta, onClose, onPrint }: DetalleVentaModal
     });
   };
 
-  const handleEliminarProductoDeVenta = (detalle: any) => {
+  const handleEliminarProductoDeVenta = (detalle: DetalleVentaItemRow) => {
     setPromptModal({
       isOpen: true,
       message: `Eliminar producto de venta.\nProducto: ${detalle.inv_productos?.nombre}\n\nIngresa el motivo (obligatorio):`,
@@ -139,7 +153,7 @@ export function DetalleVentaModal({ venta, onClose, onPrint }: DetalleVentaModal
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-4 md:px-6 space-y-4 text-left custom-scrollbar pb-6 pt-6 flex flex-col">
+          <div className="flex-1 overflow-y-auto px-4 md:px-6 space-y-4 text-left pb-6 pt-6 flex flex-col">
             <div className="bg-white dark:bg-zinc-800 p-4 border border-zinc-200 dark:border-zinc-700 rounded-2xl flex flex-col gap-2 shadow-sm shrink-0">
               <div className="flex justify-between items-center text-xs">
                 <span className="text-zinc-500 font-semibold uppercase">Recibo:</span>
@@ -220,7 +234,7 @@ export function DetalleVentaModal({ venta, onClose, onPrint }: DetalleVentaModal
                   </div>
                 ) : (
                   <div className="divide-y divide-zinc-100 dark:divide-zinc-700">
-                    {detalles.map((d: any) => (
+                    {(detalles as DetalleVentaItemRow[]).map((d) => (
                       <div key={d.id} className="p-3.5 flex items-center justify-between text-xs">
                         {editingDetalleId === d.id ? (
                           <div className="flex flex-col gap-1 text-xs w-full bg-zinc-50 dark:bg-zinc-900 p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800">

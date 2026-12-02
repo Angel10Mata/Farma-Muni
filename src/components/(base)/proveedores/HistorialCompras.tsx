@@ -82,7 +82,14 @@ export function HistorialCompras({ compras }: HistorialComprasProps) {
   // Modales
   const [compraDetalleSeleccionada, setCompraDetalleSeleccionada] = useState<Compra | null>(null);
   const [isLoadingDetalles, setIsLoadingDetalles] = useState(false);
-  const [detallesDeCompra, setDetallesDeCompra] = useState<any[]>([]);
+  const [detallesDeCompra, setDetallesDeCompra] = useState<
+    Array<{
+      precio_costo: number;
+      cantidad: number;
+      subtotal: number;
+      inv_productos?: { nombre?: string } | null;
+    }>
+  >([]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -102,7 +109,14 @@ export function HistorialCompras({ compras }: HistorialComprasProps) {
     setIsLoadingDetalles(true);
     // Usamos los detalles pre-cargados (eager loaded)
     setTimeout(() => {
-      setDetallesDeCompra(compra.inv_compras_detalles || []);
+      setDetallesDeCompra(
+        (compra.inv_compras_detalles ?? []) as Array<{
+          precio_costo: number;
+          cantidad: number;
+          subtotal: number;
+          inv_productos?: { nombre?: string } | null;
+        }>,
+      );
       setIsLoadingDetalles(false);
     }, 50); // Pequeño timeout para transición visual fluida si se desea, o sin timeout.
   };
@@ -219,7 +233,7 @@ export function HistorialCompras({ compras }: HistorialComprasProps) {
       if (tipoFiltroFechaCompras === "dia") {
         if (!fechaDiaCompras) return false;
         // La compra de Supabase viene en UTC (o con T)
-        const dStr = new Date(c.created_at).toISOString().split("T")[0];
+        const dStr = fechaCalendarioGt(new Date(c.created_at));
         return dStr === fechaDiaCompras;
       } else if (tipoFiltroFechaCompras === "mes") {
         if (cDate.getMonth() !== activeMonthCompras || cDate.getFullYear() !== activeYearCompras) {

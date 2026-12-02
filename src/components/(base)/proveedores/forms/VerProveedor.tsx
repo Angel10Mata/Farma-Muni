@@ -43,6 +43,7 @@ import { ProveedorLaboratoriosSection } from "../ProveedorLaboratoriosSection";
 import { useComprasProveedor } from "../lib/hooks";
 import type { Proveedor } from "../lib/zod";
 import { cn, fmtQ } from "@/lib/utils";
+import { formatFechaHora24Gt } from "@/lib/fechas-gt";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import {
   ModalConfirmDelete,
@@ -221,7 +222,7 @@ function ProveedorDetallePanel({
       exit={{ opacity: 0, x: 24 }}
       className="flex h-full w-full flex-col bg-white text-left dark:bg-zinc-800"
     >
-      <div className="custom-scrollbar flex-1 space-y-5 overflow-y-auto px-4 pb-6 pt-6 md:px-6">
+      <div className="flex-1 space-y-5 overflow-y-auto px-4 pb-6 pt-6 md:px-6">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#8DA78E]/20 bg-[#8DA78E]/10">
@@ -361,11 +362,7 @@ function ProveedorDetallePanel({
                         {fmtQ(saldoPendienteCompra(c))}
                       </p>
                       <p className="mt-0.5 text-xs font-semibold leading-snug text-amber-900/80 dark:text-amber-200/90">
-                        {new Date(c.created_at).toLocaleDateString("es-GT", {
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric",
-                        })}
+                        {formatFechaHora24Gt(c.created_at)}
                         {c.numero_factura ? ` · Fact. ${c.numero_factura}` : ""}
                       </p>
                     </li>
@@ -398,11 +395,7 @@ function ProveedorDetallePanel({
                     icon: Calendar,
                     label: "Última compra",
                     value: ultimaCompra
-                      ? new Date(ultimaCompra).toLocaleDateString("es-GT", {
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric",
-                        })
+                      ? formatFechaHora24Gt(ultimaCompra)
                       : "—",
                     valueClass: "text-slate-900 dark:text-white",
                     iconClass: "text-look-2-salvia-menta dark:text-look-1-salvia-suave",

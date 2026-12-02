@@ -58,7 +58,7 @@ import { ModuleInformeDropdown } from "@/components/ui/module-informe-dropdown";
 import { construirMetaInforme } from "@/lib/reportes/meta-informe";
 import { descargarReporteClientesExcel } from "./lib/export-reporte-clientes-xlsx";
 import { CustomDatePicker } from "@/components/ui/CustomDatePicker";
-import { obtenerSemanasDelMes } from "@/lib/fechas-gt";
+import { formatFechaHora24Gt, obtenerSemanasDelMes } from "@/lib/fechas-gt";
 import { CrearCliente } from "./forms/Crear";
 import { EditarCliente } from "./forms/VerEditar";
 import { formatPhoneDisplay, getWhatsappUrl } from "../proveedores/forms/VerProveedor";
@@ -86,7 +86,7 @@ function ClienteDetalle({
       exit={{ opacity: 0, x: 24 }}
       className="bg-white dark:bg-zinc-800 flex flex-col h-full w-full animate-fade-in text-left"
     >
-      <div className="flex-1 overflow-y-auto px-4 md:px-6 pt-6 pb-6 space-y-5 custom-scrollbar">
+      <div className="flex-1 overflow-y-auto px-4 md:px-6 pt-6 pb-6 space-y-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#8DA78E]/20 bg-[#8DA78E]/10">
@@ -184,7 +184,7 @@ function ClienteDetalle({
               color: "text-look-2-salvia-menta dark:text-look-1-salvia-suave",
             },
             { icon: TrendingUp, label: "Pendiente", value: `${cliente.creditosPendientes || 0} créditos`, color: "text-rose-500" },
-            { icon: Calendar, label: "Última Compra", value: cliente.ultimaCompra ? (() => { const parts = cliente.ultimaCompra.split("T")[0].split("-"); return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).toLocaleDateString("es-GT"); })() : "Sin compras", color: "text-look-2-salvia-menta dark:text-look-1-salvia-suave" },
+            { icon: Calendar, label: "Última Compra", value: cliente.ultimaCompra ? formatFechaHora24Gt(cliente.ultimaCompra) : "Sin compras", color: "text-look-2-salvia-menta dark:text-look-1-salvia-suave" },
           ].map(({ icon: Icon, label, value, color }) => (
             <div key={label} className="flex flex-col justify-center rounded-xl border border-[#C1D1C5]/30 bg-white p-2.5 dark:border-[#A3BEB0]/10 dark:bg-[#525D53]/10">
               <div className="mb-1 flex items-center gap-1.5">
@@ -599,7 +599,7 @@ function HistorialComprasPanel({
                 <XAxis dataKey="fecha" stroke="#888888" fontSize={10} tickLine={false} axisLine={false} />
                 <YAxis stroke="#888888" fontSize={10} tickLine={false} axisLine={false} tickFormatter={(value) => `Q${value}`} />
                 <Tooltip
-                  formatter={(value: any) => [fmtQ(Number(value)), "Total"]}
+                  formatter={(value) => [fmtQ(Number(value ?? 0)), "Total"]}
                   labelStyle={{ color: '#000' }}
                   contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                 />

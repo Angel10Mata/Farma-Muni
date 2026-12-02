@@ -40,27 +40,34 @@ export function ProductoBusquedaAutocomplete({
   const listId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const [abierto, setAbierto] = useState(false);
-  const [indiceActivo, setIndiceActivo] = useState(-1);
 
   const texto = value.trim();
   const puedeBuscar = enabled && texto.length >= MIN_CARACTERES_BUSQUEDA_PRODUCTO;
 
   const { data: sugerencias = [], isFetching } = useBuscarProductosSimilares(value, enabled);
 
+  const activeKey = `${value}|${sugerencias.length}`;
+  const [indiceState, setIndiceState] = useState<{ key: string; index: number }>({
+    key: activeKey,
+    index: -1,
+  });
+  const indiceActivo = indiceState.key === activeKey ? indiceState.index : -1;
+  const setIndiceActivo = (
+    next: number | ((prev: number) => number),
+  ) => {
+    setIndiceState((prev) => {
+      const base = prev.key === activeKey ? prev.index : -1;
+      return {
+        key: activeKey,
+        index: typeof next === "function" ? next(base) : next,
+      };
+    });
+  };
+
   const tieneResultados = isFetching || sugerencias.length > 0;
   const mostrarListaDropdown =
     listaModo === "dropdown" && abierto && puedeBuscar && tieneResultados;
   const mostrarPanel = listaModo === "panel" && enabled;
-
-  useEffect(() => {
-    setIndiceActivo(-1);
-  }, [value, sugerencias.length]);
-
-  useEffect(() => {
-    if (puedeBuscar && (isFetching || sugerencias.length > 0)) {
-      setAbierto(true);
-    }
-  }, [puedeBuscar, isFetching, sugerencias.length]);
 
   useEffect(() => {
     function onPointerDown(e: MouseEvent) {

@@ -7,6 +7,7 @@ import { SigetActionButton, sigetAccent } from "@/components/ui/siget-action-but
 import { ModalFooter, ModalShell } from "@/components/ui/general-modal";
 import { construirMetaInforme } from "@/lib/reportes/meta-informe";
 import { cn, fmtQ } from "@/lib/utils";
+import { formatFechaHora24Gt } from "@/lib/fechas-gt";
 import { codigoReciboVenta } from "@/components/(base)/ventas/lib/helpers";
 import type { CreditoResumen } from "../lib/zod";
 import { useDetalleCredito } from "../lib/hooks";
@@ -109,7 +110,7 @@ export function VerDetalleCredito({
                           Recibo {recibo}
                         </span>
                         <p className="text-etiqueta text-zinc-500">
-                          {new Date(v.created_at).toLocaleDateString("es-GT")}
+                          {formatFechaHora24Gt(v.created_at)}
                         </p>
                         {!isPagado ? (
                           <p
@@ -152,7 +153,7 @@ export function VerDetalleCredito({
                             className="flex justify-between items-center px-2 py-1 bg-white dark:bg-zinc-900 rounded-lg"
                           >
                             <span className="text-etiqueta text-zinc-500">
-                              {new Date(a.fecha_movimiento).toLocaleDateString("es-GT")}
+                              {formatFechaHora24Gt(a.fecha_movimiento)}
                             </span>
                             <span className="text-etiqueta font-bold text-look-2-salvia-menta">
                               + {fmtQ(Number(a.monto))}

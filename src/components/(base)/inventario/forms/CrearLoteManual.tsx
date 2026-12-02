@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "react-toastify";
 import type { ZodError } from "zod";
 import { Check, Save } from "lucide";
@@ -41,21 +41,26 @@ export function CrearLoteManual({
   onClose,
   onSuccess,
 }: CrearLoteManualProps) {
+  const initialPrecio = producto.precio_base > 0 ? producto.precio_base : 0;
+  const formKey = `${open}-${producto.id}-${initialPrecio}`;
+
+  const [formStateKey, setFormStateKey] = useState(formKey);
   const [proveedorLoteId, setProveedorLoteId] = useState("");
   const [codigoBarras, setCodigoBarras] = useState("");
   const [numeroLote, setNumeroLote] = useState("");
   const [cantidadLote, setCantidadLote] = useState("");
-  const [precioCostoLote, setPrecioCostoLote] = useState("");
-  const [precioVentaLote, setPrecioVentaLote] = useState("");
+  const [precioCostoLote, setPrecioCostoLote] = useState(() =>
+    initialPrecio > 0 ? String(Math.round(initialPrecio * 0.65 * 100) / 100) : "",
+  );
+  const [precioVentaLote, setPrecioVentaLote] = useState(() =>
+    initialPrecio > 0 ? String(initialPrecio) : "",
+  );
   const [fechaVencimientoLote, setFechaVencimientoLote] = useState("");
   const [ubicacionLote, setUbicacionLote] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  const { data: proveedores = [] } = useProveedores();
-  const { mutateAsync: crearLote, isPending } = useCrearLoteManual();
-
-  useEffect(() => {
-    if (!open) return;
+  if (formStateKey !== formKey) {
+    setFormStateKey(formKey);
     setProveedorLoteId("");
     setCodigoBarras("");
     setNumeroLote("");
@@ -63,15 +68,17 @@ export function CrearLoteManual({
     setFechaVencimientoLote("");
     setUbicacionLote("");
     setFieldErrors({});
-    const precio = producto.precio_base > 0 ? producto.precio_base : 0;
-    if (precio > 0) {
-      setPrecioVentaLote(String(precio));
-      setPrecioCostoLote(String(Math.round(precio * 0.65 * 100) / 100));
+    if (initialPrecio > 0) {
+      setPrecioVentaLote(String(initialPrecio));
+      setPrecioCostoLote(String(Math.round(initialPrecio * 0.65 * 100) / 100));
     } else {
       setPrecioVentaLote("");
       setPrecioCostoLote("");
     }
-  }, [open, producto.id, producto.precio_base]);
+  }
+
+  const { data: proveedores = [] } = useProveedores();
+  const { mutateAsync: crearLote, isPending } = useCrearLoteManual();
 
   const aplicarErrores = (error: ZodError) => {
     const next: Record<string, string> = {};

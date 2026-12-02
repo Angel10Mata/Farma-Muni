@@ -52,32 +52,45 @@ export function ProductoMarcaImagenes({
   onPathsUpdated?: (paths: MarcaPaths) => void;
   layout?: "detalle" | "modal";
 }) {
-  const [paths, setPaths] = useState<MarcaPaths>(() => pathsFromProducto(producto));
-  const [slotBytes, setSlotBytes] = useState<[number, number, number]>([0, 0, 0]);
+  const propKey = `${producto.imagen_url ?? ""}|${producto.imagen_url_2 ?? ""}|${producto.imagen_url_3 ?? ""}`;
+  const [pathsState, setPathsState] = useState<{ key: string; paths: MarcaPaths }>(() => ({
+    key: propKey,
+    paths: pathsFromProducto(producto),
+  }));
+  const paths = useMemo(
+    () => (pathsState.key === propKey ? pathsState.paths : pathsFromProducto(producto)),
+    [pathsState, propKey, producto],
+  );
+
+  const [slotBytesState, setSlotBytesState] = useState<{
+    key: string;
+    sizes: [number, number, number];
+  }>({ key: "", sizes: [0, 0, 0] });
   const [imagenAmpliadaUrl, setImagenAmpliadaUrl] = useState<string | null>(null);
 
   const { mutateAsync: guardarImagenes, isPending } = useActualizarImagenesMarcaInventario();
 
-  useEffect(() => {
-    setPaths(pathsFromProducto(producto));
-  }, [producto.imagen_url, producto.imagen_url_2, producto.imagen_url_3]);
+  const pathsKey = `${paths.imagen_url ?? ""}|${paths.imagen_url_2 ?? ""}|${paths.imagen_url_3 ?? ""}`;
+  const hasAnyPath = Boolean(paths.imagen_url || paths.imagen_url_2 || paths.imagen_url_3);
 
   useEffect(() => {
+    if (!hasAnyPath) return;
     let cancelled = false;
     const tuple = pathsMarcaImagenes(paths);
-    if (!tuple.some(Boolean)) {
-      setSlotBytes([0, 0, 0]);
-      return;
-    }
     resolveMarcaSlotBytes(tuple).then((sizes) => {
       if (!cancelled) {
-        setSlotBytes(sizes);
+        setSlotBytesState({ key: pathsKey, sizes });
       }
     });
     return () => {
       cancelled = true;
     };
-  }, [paths.imagen_url, paths.imagen_url_2, paths.imagen_url_3]);
+  }, [hasAnyPath, pathsKey, paths]);
+
+  const slotBytes = useMemo<[number, number, number]>(
+    () => (hasAnyPath && slotBytesState.key === pathsKey ? slotBytesState.sizes : [0, 0, 0]),
+    [hasAnyPath, slotBytesState, pathsKey],
+  );
 
   const totalBytes = useMemo(
     () => slotBytes[0] + slotBytes[1] + slotBytes[2],
@@ -86,7 +99,7 @@ export function ProductoMarcaImagenes({
 
   const persist = useCallback(
     async (next: MarcaPaths) => {
-      setPaths(next);
+      setPathsState({ key: propKey, paths: next });
       onPathsUpdated?.(next);
       if (!productoId) return;
       await guardarImagenes({
@@ -94,7 +107,7 @@ export function ProductoMarcaImagenes({
         data: next,
       });
     },
-    [guardarImagenes, onPathsUpdated, productoId],
+    [guardarImagenes, onPathsUpdated, productoId, propKey],
   );
 
   const budgetForSlot = (index: number) =>
@@ -177,10 +190,11 @@ export function ProductoMarcaImagenes({
                 disabled={disabled}
                 maxCompressedBytes={maxBytes}
                 onUploadedBytes={(bytes) => {
-                  setSlotBytes((prev) => {
-                    const copy = [...prev] as [number, number, number];
+                  setSlotBytesState((prev) => {
+                    const base = prev.key === pathsKey ? prev.sizes : ([0, 0, 0] as [number, number, number]);
+                    const copy = [...base] as [number, number, number];
                     copy[index] = bytes;
-                    return copy;
+                    return { key: pathsKey, sizes: copy };
                   });
                 }}
                 onUploadSuccess={async (newPath) => {
@@ -194,10 +208,11 @@ export function ProductoMarcaImagenes({
                 }}
                 onDeleteSuccess={async () => {
                   const keyName = SLOT_KEYS[index];
-                  setSlotBytes((prev) => {
-                    const copy = [...prev] as [number, number, number];
+                  setSlotBytesState((prev) => {
+                    const base = prev.key === pathsKey ? prev.sizes : ([0, 0, 0] as [number, number, number]);
+                    const copy = [...base] as [number, number, number];
                     copy[index] = 0;
-                    return copy;
+                    return { key: pathsKey, sizes: copy };
                   });
                   try {
                     await persist({ ...paths, [keyName]: null });

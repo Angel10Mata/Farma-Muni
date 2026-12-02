@@ -2,10 +2,12 @@
 
 import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { createPortal } from 'react-dom';
+import { toast } from 'react-toastify';
 import { createClient } from '@/utils/supabase/client';
 import imageCompression from 'browser-image-compression';
 import ImageEditorModal from './ImageEditorModal';
 import { ImagenAmpliadaOverlay } from './ImagenAmpliadaOverlay';
+import { ModalConfirmDelete, ModalShell } from '@/components/ui/general-modal';
 import { Loader2, Upload, Camera, Trash2, Image as ImageIcon } from 'lucide-react';
 import { useUserContext } from "@/components/(base)/providers/UserProvider";
 
@@ -72,6 +74,7 @@ const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>(functi
   const [editingFile, setEditingFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [dragCounter, setDragCounter] = useState(0);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [imagenAmpliadaUrl, setImagenAmpliadaUrl] = useState<string | null>(null);
   const { effectiveRole: rol } = useUserContext();
   const tienePermisoSubir = permitirTodos || rol === 'SUPER' || rol === 'ADMINISTRADOR' || rol === 'SECRETARIO';
@@ -116,7 +119,7 @@ const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>(functi
 
     const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
     if (!validTypes.includes(file.type)) {
-      alert('Solo se permiten imágenes JPG, PNG o WebP.');
+      toast.warn('Solo se permiten imágenes JPG, PNG o WebP.');
       return;
     }
 
@@ -162,7 +165,7 @@ const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>(functi
 
     const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
     if (!validTypes.includes(file.type)) {
-      alert('Solo se permiten imágenes JPG, PNG o WebP.');
+      toast.warn('Solo se permiten imágenes JPG, PNG o WebP.');
       return;
     }
 
@@ -199,7 +202,7 @@ const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>(functi
       }
 
       if (compressed.size > maxBytes) {
-        alert(
+        toast.warn(
           `La imagen comprimida supera el límite (${Math.round(maxBytes / 1024)} KB). Quita otras fotos o usa una imagen más pequeña.`,
         );
         return;
@@ -229,34 +232,41 @@ const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>(functi
       console.error('Error al subir imagen:', err);
       const message = err instanceof Error ? err.message : 'Error desconocido';
       if (message.toLowerCase().includes('bucket not found')) {
-        alert(
+        toast.error(
           `El bucket de Storage "${bucketName}" no existe en este proyecto Supabase. ` +
             'Ejecuta db/migrations/20261019_storage_farmamuni_bucket.sql en el SQL Editor, ' +
             'o define NEXT_PUBLIC_PRODUCTO_IMAGENES_BUCKET con el nombre de tu bucket.',
+          { autoClose: 6000 },
         );
         return;
       }
-      alert('Error al subir la imagen: ' + message);
+      toast.error('Error al subir la imagen: ' + message);
     } finally {
       setUploading(false);
     }
   };
 
-  const handleDelete = async () => {
+  const executeDelete = async () => {
     if (!currentImagePath) return;
-    const confirmar = confirm('¿Estás seguro de eliminar esta imagen?');
-    if (!confirmar) return;
 
     setDeleting(true);
     try {
       await supabase.storage.from(bucketName).remove([currentImagePath]);
       await onDeleteSuccess();
-    } catch (err: any) {
+      setConfirmDeleteOpen(false);
+      toast.success('Imagen eliminada.');
+    } catch (err: unknown) {
       console.error('Error al eliminar:', err);
-      alert('Error al eliminar: ' + (err?.message || ''));
+      const message = err instanceof Error ? err.message : 'Error desconocido';
+      toast.error('Error al eliminar: ' + message);
     } finally {
       setDeleting(false);
     }
+  };
+
+  const handleDelete = async () => {
+    if (!currentImagePath) return;
+    setConfirmDeleteOpen(true);
   };
 
   const isProcessing = uploading || deleting || disabled;
@@ -639,6 +649,24 @@ const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>(functi
         alt="Vista previa del producto"
         onClose={() => setImagenAmpliadaUrl(null)}
       />
+
+      <ModalShell
+        isOpen={confirmDeleteOpen}
+        onClose={() => {
+          if (!deleting) setConfirmDeleteOpen(false);
+        }}
+        title="Eliminar imagen"
+        maxWidth="max-w-md"
+      >
+        <ModalConfirmDelete
+          title="¿Eliminar esta imagen?"
+          description="La foto se quitará del almacenamiento y dejará de mostrarse en el producto."
+          confirmText="Eliminar"
+          pending={deleting}
+          onConfirm={() => void executeDelete()}
+          onCancel={() => setConfirmDeleteOpen(false)}
+        />
+      </ModalShell>
 
       {magnifier.show && previewUrl && typeof document !== 'undefined' && createPortal(
         <div

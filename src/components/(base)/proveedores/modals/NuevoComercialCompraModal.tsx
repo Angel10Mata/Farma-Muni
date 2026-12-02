@@ -111,24 +111,29 @@ export function NuevoComercialCompraModal({
     [laboratorios, laboratorioId],
   );
 
-  useEffect(() => {
-    if (!open) return;
-    if (preset) {
-      setCatalogoId(preset.catalogo_id);
-      setGenericoId(preset.generico_id);
-      setLaboratorioId("");
-      setNombreComercial(preset.nombreComercialInicial);
-      setPresentacion(preset.presentacionInicial);
-      setPrecioVenta(String(preset.precioVentaInicial));
-      return;
+  const formSyncKey = `${open}-${preset?.generico_id ?? ""}-${preset?.catalogo_id ?? ""}-${preset?.nombreComercialInicial ?? ""}-${preset?.presentacionInicial ?? ""}-${preset?.precioVentaInicial ?? ""}`;
+  const [syncedKey, setSyncedKey] = useState(formSyncKey);
+
+  if (syncedKey !== formSyncKey) {
+    setSyncedKey(formSyncKey);
+    if (open) {
+      if (preset) {
+        setCatalogoId(preset.catalogo_id);
+        setGenericoId(preset.generico_id);
+        setLaboratorioId("");
+        setNombreComercial(preset.nombreComercialInicial);
+        setPresentacion(preset.presentacionInicial);
+        setPrecioVenta(String(preset.precioVentaInicial));
+      } else {
+        setCatalogoId("");
+        setGenericoId("");
+        setLaboratorioId("");
+        setNombreComercial("");
+        setPresentacion("");
+        setPrecioVenta("");
+      }
     }
-    setCatalogoId("");
-    setGenericoId("");
-    setLaboratorioId("");
-    setNombreComercial("");
-    setPresentacion("");
-    setPrecioVenta("");
-  }, [open, preset]);
+  }
 
   const reset = () => {
     if (preset) {
