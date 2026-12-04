@@ -5,7 +5,6 @@ import type { User } from "@supabase/supabase-js";
 import { useState, useEffect, useCallback } from "react";
 import { Trash2, Fingerprint, Plus, Check, X } from "lucide";
 import { Fingerprint as FingerprintIcon } from "lucide-react";
-import Swal from "sweetalert2";
 import { toast } from "react-toastify";
 import {
   ModalShell,
@@ -13,8 +12,10 @@ import {
   ModalLabel,
   ModalInput,
   ModalFooter,
+  ModalConfirmDelete,
 } from "@/components/ui/general-modal";
 import { SigetActionButton, sigetAccent } from "@/components/ui/siget-action-button";
+import { formatFechaHora24Gt } from "@/lib/fechas-gt";
 import {
   getRegistrationOptions,
   verifyRegistration,
@@ -24,15 +25,11 @@ import {
 } from "@/components/(base)/(auth)/login/passkeys/passkeys-actions";
 import { startRegistration } from "@simplewebauthn/browser";
 
-// TIPOS
-
 interface PassKeysModalProps {
   isOpen: boolean;
   onClose: () => void;
   user: User | null;
 }
-
-// MODAL PASSKEYS
 
 export default function ModalPasskeys({
   isOpen,
@@ -41,6 +38,11 @@ export default function ModalPasskeys({
 }: PassKeysModalProps) {
   const [passkeys, setPasskeys] = useState<PasskeyDevice[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [passkeyToDelete, setPasskeyToDelete] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [deviceName, setDeviceName] = useState("");
   const passkeyCount = passkeys.length;
@@ -52,38 +54,37 @@ export default function ModalPasskeys({
   }, [user]);
 
   useEffect(() => {
-    if (isOpen) {
-      fetchPasskeys();
-      setShowAddForm(false);
-      setDeviceName("");
-    }
-  }, [isOpen, fetchPasskeys]);
+    if (!isOpen) return;
+    let cancelled = false;
+    void (async () => {
+      if (!user) return;
+      const data = await getPasskeys();
+      if (!cancelled) {
+        setPasskeys(data);
+        setShowAddForm(false);
+        setDeviceName("");
+        setPasskeyToDelete(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, user]);
 
-  // ACCIONES
-
-  const handleDeletePasskey = async (id: string, name: string) => {
-    const isDark = document.documentElement.classList.contains("dark");
-    const result = await Swal.fire({
-      title: "¿Eliminar dispositivo?",
-      text: `Se revocará el acceso desde "${name}".`,
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#ef4444",
-      cancelButtonColor: isDark ? "#3f3f46" : "#e4e4e7",
-      confirmButtonText: "Eliminar",
-      cancelButtonText: "Cancelar",
-      background: isDark ? "#09090b" : "#ffffff",
-      color: isDark ? "#ffffff" : "#000000",
-    });
-
-    if (result.isConfirmed) {
-      const ok = await removePasskey(id);
+  const confirmDeletePasskey = async () => {
+    if (!passkeyToDelete) return;
+    setIsDeleting(true);
+    try {
+      const ok = await removePasskey(passkeyToDelete.id);
       if (ok) {
-        setPasskeys((prev) => prev.filter((p) => p.id !== id));
+        setPasskeys((prev) => prev.filter((p) => p.id !== passkeyToDelete.id));
         toast.success("Dispositivo eliminado.");
+        setPasskeyToDelete(null);
       } else {
         toast.error("No se pudo eliminar el dispositivo.");
       }
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -101,25 +102,20 @@ export default function ModalPasskeys({
     setIsLoading(true);
     try {
       const options = await getRegistrationOptions();
-      const regResp = await startRegistration({ optionsJSON: options });
-      const verification = await verifyRegistration(regResp, deviceName.trim());
+      const attestation = await startRegistration({ optionsJSON: options });
+      await verifyRegistration(attestation, deviceName);
 
-      if (verification.success) {
-        localStorage.setItem("cermad-device-passkey-enabled", "true");
-        setDeviceName("");
-        setShowAddForm(false);
-        fetchPasskeys();
-        toast.success("Dispositivo registrado correctamente.");
+      toast.success("¡Dispositivo registrado correctamente!");
+      setDeviceName("");
+      setShowAddForm(false);
+      await fetchPasskeys();
+    } catch (err: unknown) {
+      const error = err as { name?: string; message?: string };
+      console.error(err);
+      if (error.name === "NotAllowedError") {
+        toast.warn("Registro cancelado por el usuario.");
       } else {
-        toast.error(verification.error || "Fallo desconocido al guardar.");
-      }
-    } catch (error: unknown) {
-      const err = error as { name?: string; message?: string };
-      if (err.name === "InvalidStateError") {
-        localStorage.setItem("cermad-device-passkey-enabled", "true");
-        toast.info("Este dispositivo ya está registrado.");
-      } else if (err.name !== "NotAllowedError" && err.name !== "AbortError") {
-        toast.error(`Error de hardware/navegador: ${err.message}`);
+        toast.error(error.message || "Error al registrar el dispositivo.");
       }
     } finally {
       setIsLoading(false);
@@ -128,16 +124,31 @@ export default function ModalPasskeys({
 
   return (
     <ModalShell
-      open={isOpen}
+      isOpen={isOpen}
       onClose={onClose}
-      title="Ingreso Seguro"
-      description={`${passkeyCount} / 3 dispositivos registrados`}
+      title={passkeyToDelete ? "Eliminar dispositivo" : "Acceso Biométrico / PIN"}
+      subtitle={
+        passkeyToDelete
+          ? undefined
+          : "Inicia sesión sin contraseña usando huella, rostro o PIN."
+      }
       maxWidth="max-w-md"
     >
-      {isOpen && (
+      {passkeyToDelete ? (
+        <ModalConfirmDelete
+          title="¿Eliminar dispositivo?"
+          itemDetails={{ nombre: passkeyToDelete.name }}
+          description="Se revocará el acceso biométrico o PIN desde este dispositivo."
+          warningText="Tendrás que registrarlo nuevamente si deseas volver a usarlo."
+          confirmText="Eliminar"
+          pending={isDeleting}
+          onConfirm={confirmDeletePasskey}
+          onCancel={() => setPasskeyToDelete(null)}
+        />
+      ) : (
         <div className="space-y-4">
           {passkeys.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-8 text-center text-muted-foreground">
+            <div className="flex flex-col items-center justify-center py-8 text-center text-texto-tenue">
               <FingerprintIcon className="size-12 mb-3 opacity-20" />
               <p className="text-sm font-medium">No hay dispositivos registrados.</p>
               <p className="text-xs opacity-70 mt-1 max-w-[250px]">
@@ -156,8 +167,8 @@ export default function ModalPasskeys({
                     <span className="text-sm font-bold text-foreground truncate">
                       {pk.device_name}
                     </span>
-                    <span className="text-xs text-muted-foreground mt-0.5">
-                      {new Date(pk.created_at).toLocaleDateString()}
+                    <span className="text-xs text-texto-tenue mt-0.5">
+                      {formatFechaHora24Gt(pk.created_at)}
                     </span>
                   </div>
                   <SigetActionButton
@@ -166,7 +177,9 @@ export default function ModalPasskeys({
                     morphFrom={Trash2}
                     morphTo={Trash2}
                     morphOnHover={false}
-                    onClick={() => handleDeletePasskey(pk.id, pk.device_name)}
+                    onClick={() =>
+                      setPasskeyToDelete({ id: pk.id, name: pk.device_name })
+                    }
                     className="w-auto shrink-0"
                   />
                 </div>
@@ -237,7 +250,7 @@ export default function ModalPasskeys({
           )}
 
           {passkeyCount >= 3 && !showAddForm && (
-            <p className="text-[10px] text-center text-muted-foreground px-2">
+            <p className="text-etiqueta text-center text-texto-tenue px-2">
               Has alcanzado el límite de 3 dispositivos. Elimina uno para
               agregar otro.
             </p>

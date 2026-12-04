@@ -39,17 +39,20 @@ export function SelectorRol({
   selectClassName,
   toggleClassName,
 }: SelectorRolProps) {
-  const [isCustomRole, setIsCustomRole] = useState(false);
+  const [customRoleState, setCustomRoleState] = useState<{
+    key: typeof resetKey;
+    active: boolean;
+  }>({ key: resetKey, active: false });
+
+  const isCustomRole = customRoleState.key === resetKey && customRoleState.active;
+  const setIsCustomRole = (active: boolean) =>
+    setCustomRoleState({ key: resetKey, active });
 
   const displayRoleOptions = useMemo(() => {
     const trimmed = value.trim();
     if (!trimmed || roleOptions.includes(trimmed)) return roleOptions;
     return [...roleOptions, trimmed];
   }, [roleOptions, value]);
-
-  useEffect(() => {
-    setIsCustomRole(false);
-  }, [resetKey]);
 
   useEffect(() => {
     if (

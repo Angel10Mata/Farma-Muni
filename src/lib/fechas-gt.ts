@@ -29,6 +29,20 @@ export function normalizarFechaCalendario(
   return fechaCalendarioRegex.test(solo) ? solo : "";
 }
 
+export function inicioTimestamptzDiaGt(fechaCalendario: string): string | null {
+  const fecha = normalizarFechaCalendario(fechaCalendario);
+  if (!fecha) return null;
+  return `${fecha}T06:00:00.000Z`;
+}
+
+export function finTimestamptzDiaGt(fechaCalendario: string): string | null {
+  const fecha = normalizarFechaCalendario(fechaCalendario);
+  if (!fecha) return null;
+  const [y, m, d] = fecha.split("-").map(Number);
+  const endUtc = new Date(Date.UTC(y, m - 1, d + 1, 5, 59, 59, 999));
+  return endUtc.toISOString();
+}
+
 export function normalizarMesCalendario(
   value: string | null | undefined,
 ): string {
@@ -156,6 +170,33 @@ export function formatFechaHoraTablaCompactGt(
   const partes = partesFechaHoraTablaGt(value);
   if (!partes) return "\u2014";
   return `${partes.fecha} ${partes.hora}`;
+}
+
+export function formatFechaHora24Gt(value: string | null | undefined): string {
+  if (!value) return "\u2014";
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "\u2014";
+
+  const parts = new Intl.DateTimeFormat(LOCALE_GT, {
+    timeZone: TIMEZONE_GT,
+    weekday: "short",
+    day: "2-digit",
+    month: "2-digit",
+    year: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+
+  const weekday = parts.find((p) => p.type === "weekday")?.value ?? "";
+  const day = parts.find((p) => p.type === "day")?.value ?? "";
+  const month = parts.find((p) => p.type === "month")?.value ?? "";
+  const year = parts.find((p) => p.type === "year")?.value ?? "";
+  const hour = parts.find((p) => p.type === "hour")?.value ?? "";
+  const minute = parts.find((p) => p.type === "minute")?.value ?? "";
+
+  return `${formatDiaSemanaCortoGt(weekday)} ${day}/${month}/${year}, ${hour}:${minute}`;
 }
 
 // CONVERSIÓN MES / TIMESTAMPTZ

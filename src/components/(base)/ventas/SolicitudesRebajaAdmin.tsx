@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
   Check as CheckNode,
   X as XNode,
 } from "lucide";
 import { fmtQ } from "@/lib/utils";
+import { formatFechaHora24Gt } from "@/lib/fechas-gt";
 import { useUserContext } from "@/components/(base)/providers/UserProvider";
 import {
   ModalFooter,
@@ -43,15 +44,15 @@ export function SolicitudesRebajaAdmin() {
   const aprobar = useAprobarSolicitudRebaja();
   const rechazar = useRechazarSolicitudRebaja();
 
-  // Detalle en revisión
-  const [detalleId, setDetalleId] = useState<string | null>(null);
+  const [detalleOverride, setDetalleOverride] = useState<string | null | undefined>(undefined);
   const [motivoRechazo, setMotivoRechazo] = useState("");
-
-  useEffect(() => {
-    if (rebajaQuery && isAdmin) {
-      setDetalleId(rebajaQuery);
-    }
-  }, [rebajaQuery, isAdmin]);
+  const detalleId =
+    detalleOverride !== undefined
+      ? detalleOverride
+      : isAdmin && rebajaQuery
+        ? rebajaQuery
+        : null;
+  const setDetalleId = (id: string | null) => setDetalleOverride(id);
 
   // Datos de la solicitud abierta
   const solicitudActiva = useMemo(() => {
@@ -86,7 +87,7 @@ export function SolicitudesRebajaAdmin() {
         title="Autorizar rebaja de precios"
         subtitle={
           solicitudActiva
-            ? `Solicitud · ${new Date(solicitudActiva.created_at).toLocaleString("es-GT")}`
+            ? `Solicitud · ${formatFechaHora24Gt(solicitudActiva.created_at)}`
             : undefined
         }
         maxWidth="max-w-2xl"

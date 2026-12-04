@@ -6,14 +6,14 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 
 const STORAGE_KEY = "farmamuni-demo-mode";
+const DEMO_EVENT = "farmamuni-demo-mode-change";
 
 interface DemoModeContextValue {
   isDemoMode: boolean;
@@ -29,22 +29,38 @@ const DemoModeContext = createContext<DemoModeContextValue>({
   toggleDemoMode: () => {},
 });
 
+function subscribeDemoMode(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(DEMO_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(DEMO_EVENT, callback);
+  };
+}
+
+function getDemoModeSnapshot(): boolean {
+  return localStorage.getItem(STORAGE_KEY) === "true";
+}
+
 // PROVIDER
 
 export function DemoModeProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const [isDemoMode, setIsDemoModeState] = useState(false);
-  const [hydrated, setHydrated] = useState(false);
-
-  useEffect(() => {
-    setIsDemoModeState(localStorage.getItem(STORAGE_KEY) === "true");
-    setHydrated(true);
-  }, []);
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const isDemoMode = useSyncExternalStore(
+    subscribeDemoMode,
+    getDemoModeSnapshot,
+    () => false,
+  );
 
   const setDemoMode = useCallback(
     (value: boolean) => {
-      setIsDemoModeState(value);
       localStorage.setItem(STORAGE_KEY, String(value));
+      window.dispatchEvent(new Event(DEMO_EVENT));
       queryClient.clear();
       toast.info(
         value
