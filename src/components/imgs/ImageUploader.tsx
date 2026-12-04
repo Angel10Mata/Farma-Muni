@@ -157,7 +157,7 @@ const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>(functi
     e.stopPropagation();
     setDragCounter(0);
     setIsDragging(false);
-    
+
     if (!tienePermisoSubir || isProcessing || currentImagePath) return;
 
     const file = e.dataTransfer.files?.[0];
@@ -211,8 +211,8 @@ const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>(functi
       const jpegBlob = compressed.type === 'image/jpeg'
         ? compressed
         : new File([compressed], compressed.name.replace(/\.[^.]+$/, '.jpg'), {
-            type: 'image/jpeg',
-          });
+          type: 'image/jpeg',
+        });
 
       const newPath = buildUniqueName('jpg');
 
@@ -234,8 +234,8 @@ const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>(functi
       if (message.toLowerCase().includes('bucket not found')) {
         toast.error(
           `El bucket de Storage "${bucketName}" no existe en este proyecto Supabase. ` +
-            'Ejecuta db/migrations/20261019_storage_farmamuni_bucket.sql en el SQL Editor, ' +
-            'o define NEXT_PUBLIC_PRODUCTO_IMAGENES_BUCKET con el nombre de tu bucket.',
+          'Ejecuta db/migrations/20261019_storage_farmamuni_bucket.sql en el SQL Editor, ' +
+          'o define NEXT_PUBLIC_PRODUCTO_IMAGENES_BUCKET con el nombre de tu bucket.',
           { autoClose: 6000 },
         );
         return;
@@ -311,7 +311,7 @@ const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>(functi
         className="hidden"
       />
 
-      <div 
+      <div
         onDragEnter={handleDragEnter}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
@@ -324,35 +324,31 @@ const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>(functi
         }}
         className={
           isProductVariant
-            ? `relative w-full h-[156px] max-md:min-h-[10.5rem] max-md:h-auto rounded-2xl overflow-hidden transition-all duration-300 ${
-                isDragging
-                  ? 'ring-2 ring-[#8DA78E] ring-offset-2 ring-offset-white dark:ring-offset-zinc-950 scale-[1.02]'
-                  : ''
-              }`
+            ? `relative w-full h-[156px] max-md:min-h-[10.5rem] max-md:h-auto rounded-2xl overflow-hidden transition-all duration-300 ${isDragging
+              ? 'ring-2 ring-[#8DA78E] ring-offset-2 ring-offset-white dark:ring-offset-zinc-950 scale-[1.02]'
+              : ''
+            }`
             : botonesExternos
-            ? `flex flex-col items-center transition-colors ${
-                currentImagePath
-                  ? 'w-full'
-                  : isDragging
-                    ? 'border-2 border-dashed border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-900/20 rounded-xl py-10 px-4'
-                    : 'border-2 border-dashed border-gray-200 dark:border-neutral-700 rounded-xl py-10 px-4'
+              ? `flex flex-col items-center transition-colors ${currentImagePath
+                ? 'w-full'
+                : isDragging
+                  ? 'border-2 border-dashed border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-900/20 rounded-xl py-10 px-4'
+                  : 'border-2 border-dashed border-gray-200 dark:border-neutral-700 rounded-xl py-10 px-4'
               }`
-            : compact 
-            ? `w-full h-full flex flex-col items-center justify-center transition-colors relative group ${!currentImagePath && tienePermisoSubir ? 'cursor-pointer hover:bg-slate-50 dark:hover:bg-zinc-800/50' : ''}`
-            : `border-2 border-dashed rounded-2xl p-6 flex flex-col items-center gap-4 transition-all duration-300 ${
-                isDragging 
-                  ? 'border-[#8DA78E] bg-[#8DA78E]/10 dark:bg-[#8DA78E]/5 scale-[1.01]' 
+              : compact
+                ? `w-full h-full flex flex-col items-center justify-center transition-colors relative group ${!currentImagePath && tienePermisoSubir ? 'cursor-pointer hover:bg-slate-50 dark:hover:bg-zinc-800/50' : ''}`
+                : `border-2 border-dashed rounded-2xl p-6 flex flex-col items-center gap-4 transition-all duration-300 ${isDragging
+                  ? 'border-[#8DA78E] bg-[#8DA78E]/10 dark:bg-[#8DA78E]/5 scale-[1.01]'
                   : 'border-[#C1D1C5]/40 dark:border-zinc-800 bg-[#F5F5F1]/50 dark:bg-zinc-900/40 hover:border-[#8DA78E]/60'
-              }`
+                }`
         }
       >
         {isProductVariant && !currentImagePath && (
           <div
-            className={`absolute inset-0 bg-gradient-to-br from-[#F5F5F1] via-white to-[#8DA78E]/10 dark:from-zinc-900 dark:via-zinc-950 dark:to-[#8DA78E]/5 border border-dashed rounded-2xl transition-colors ${
-              isDragging
-                ? 'border-[#8DA78E] bg-[#8DA78E]/15 dark:bg-[#8DA78E]/10'
-                : 'border-[#C1D1C5]/50 dark:border-zinc-700/80'
-            }`}
+            className={`absolute inset-0 bg-gradient-to-br from-[#F5F5F1] via-white to-[#8DA78E]/10 dark:from-zinc-900 dark:via-zinc-950 dark:to-[#8DA78E]/5 border border-dashed rounded-2xl transition-colors ${isDragging
+              ? 'border-[#8DA78E] bg-[#8DA78E]/15 dark:bg-[#8DA78E]/10'
+              : 'border-[#C1D1C5]/50 dark:border-zinc-700/80'
+              }`}
           />
         )}
 
@@ -433,7 +429,7 @@ const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>(functi
             </div>
           ) : previewUrl ? (
             <div className={compact ? 'w-full h-full' : botonesExternos ? 'w-full' : 'w-full flex justify-center'}>
-              <div 
+              <div
                 className={compact ? 'w-full h-full relative' : `relative ${botonesExternos ? 'w-full cursor-zoom-in' : 'inline-block cursor-zoom-in'}`}
                 onMouseMove={(e) => updateMagnifier(e.clientX, e.clientY)}
                 onMouseLeave={() => setMagnifier(m => ({ ...m, show: false }))}
@@ -452,8 +448,8 @@ const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>(functi
                     compact
                       ? 'w-full h-full object-cover rounded-xl select-none'
                       : botonesExternos
-                      ? 'w-full max-h-[calc(95vh-11rem)] object-contain select-none block'
-                      : `${previewClassName || 'max-h-[460px]'} object-contain rounded-lg shadow-md select-none`
+                        ? 'w-full max-h-[calc(95vh-11rem)] object-contain select-none block'
+                        : `${previewClassName || 'max-h-[460px]'} object-contain rounded-lg shadow-md select-none`
                   }
                   draggable={false}
                 />
@@ -574,55 +570,55 @@ const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>(functi
         )}
 
         {!botonesExternos && !compact && !isProductVariant && (
-        <div className="flex gap-2.5 flex-wrap justify-center mt-1">
-          {tienePermisoSubir && (
-            <>
-              {!currentImagePath && (
-                <>
+          <div className="flex gap-2.5 flex-wrap justify-center mt-1">
+            {tienePermisoSubir && (
+              <>
+                {!currentImagePath && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={openGallery}
+                      disabled={isProcessing}
+                      className="flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl bg-[#8DA78E] text-[#F5F5F1] transition-all shadow-sm hover:shadow active:scale-95 disabled:opacity-50 cursor-pointer"
+                    >
+                      {uploading ? (
+                        <Loader2 size={14} className="animate-spin" />
+                      ) : (
+                        <Upload size={14} />
+                      )}
+                      Subir Galería
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={openCamera}
+                      disabled={isProcessing}
+                      className="flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl bg-white dark:bg-zinc-800 border border-[#C1D1C5]/60 dark:border-zinc-700 text-[#525D53] dark:text-slate-200 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                    >
+                      <Camera size={14} className="text-look-2-salvia-menta" />
+                      Tomar Foto
+                    </button>
+                  </>
+                )}
+
+                {currentImagePath && (
                   <button
                     type="button"
-                    onClick={openGallery}
+                    onClick={handleDelete}
                     disabled={isProcessing}
-                    className="flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl bg-[#8DA78E] text-[#F5F5F1] transition-all shadow-sm hover:shadow active:scale-95 disabled:opacity-50 cursor-pointer"
+                    className="flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/30 text-red-600 dark:text-red-400 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
                   >
-                    {uploading ? (
+                    {deleting ? (
                       <Loader2 size={14} className="animate-spin" />
                     ) : (
-                      <Upload size={14} />
+                      <Trash2 size={14} />
                     )}
-                    Subir Galería
+                    Eliminar Imagen
                   </button>
-
-                  <button
-                    type="button"
-                    onClick={openCamera}
-                    disabled={isProcessing}
-                    className="flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl bg-white dark:bg-zinc-800 border border-[#C1D1C5]/60 dark:border-zinc-700 text-[#525D53] dark:text-slate-200 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
-                  >
-                    <Camera size={14} className="text-look-2-salvia-menta" />
-                    Tomar Foto
-                  </button>
-                </>
-              )}
-
-              {currentImagePath && (
-                <button
-                  type="button"
-                  onClick={handleDelete}
-                  disabled={isProcessing}
-                  className="flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/30 text-red-600 dark:text-red-400 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
-                >
-                  {deleting ? (
-                    <Loader2 size={14} className="animate-spin" />
-                  ) : (
-                    <Trash2 size={14} />
-                  )}
-                  Eliminar Imagen
-                </button>
-              )}
-            </>
-          )}
-        </div>
+                )}
+              </>
+            )}
+          </div>
         )}
 
 

@@ -59,10 +59,10 @@ export function HistorialCompras({ compras }: HistorialComprasProps) {
 
   const [tipoFiltroFechaCompras, setTipoFiltroFechaCompras] = useState<"dia" | "mes" | "rango">("mes");
   const [fechaDiaCompras, setFechaDiaCompras] = useState<string>(fechaCalendarioGt());
-  
+
   const [activeMonthCompras, setActiveMonthCompras] = useState(new Date().getMonth());
   const [activeYearCompras, setActiveYearCompras] = useState(new Date().getFullYear());
-  
+
   const [fechaRangoDesdeCompras, setFechaRangoDesdeCompras] = useState<string>("");
   const [fechaRangoHastaCompras, setFechaRangoHastaCompras] = useState<string>("");
 
@@ -222,7 +222,7 @@ export function HistorialCompras({ compras }: HistorialComprasProps) {
       // 2. Filtro de Pago
       const abonos = totalPagadoCompra(c.fin_transacciones);
       const isPaid = abonos >= c.total;
-      
+
       if (filtroPago === "Pagado" && !isPaid) return false;
       if (filtroPago === "Pendiente" && isPaid) return false;
 
@@ -281,7 +281,7 @@ export function HistorialCompras({ compras }: HistorialComprasProps) {
   const totalComprasItems = comprasFiltradas.length;
   const totalComprasPages = Math.max(1, Math.ceil(totalComprasItems / pageSizeCompras));
   const activeComprasPage = Math.min(currentPageCompras, totalComprasPages);
-  
+
   const comprasPaginadas = useMemo(() => {
     const startIndex = (activeComprasPage - 1) * pageSizeCompras;
     const endIndex = startIndex + pageSizeCompras;
@@ -290,7 +290,7 @@ export function HistorialCompras({ compras }: HistorialComprasProps) {
 
   return (
     <div className="flex flex-col gap-4 flex-1 h-full min-h-[550px]">
-      
+
       <section
         className={cn(
           moduleControlsShellClass,
@@ -347,221 +347,218 @@ export function HistorialCompras({ compras }: HistorialComprasProps) {
                 }
               }}
             >
-            <AnimatePresence mode="wait">
-              {tipoFiltroFechaCompras === "dia" && (
-                <motion.div
-                  key="dia"
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -10 }}
-                >
-                  <CustomDatePicker
-                    value={fechaDiaCompras}
-                    onChange={(val) => {
-                      setFechaDiaCompras(val);
-                      setCurrentPageCompras(1);
-                    }}
-                    placeholder="Elegir día"
-                    align="left"
-                  />
-                </motion.div>
-              )}
-
-              {tipoFiltroFechaCompras === "mes" && (
-                <motion.div
-                  key="mes"
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -10 }}
-                  className="flex flex-row items-center gap-1.5 w-auto flex-nowrap max-w-full"
-                >
-                  {/* Navegador de Mes/Año */}
-                  <div className="flex h-[42px] shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-1.5 py-0.5 dark:border-slate-800 dark:bg-zinc-900">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (activeMonthCompras === 0) {
-                            setActiveMonthCompras(11);
-                            setActiveYearCompras(activeYearCompras - 1);
-                        } else {
-                            setActiveMonthCompras(activeMonthCompras - 1);
-                        }
-                        setSelectedWeekIndexCompras(-1);
+              <AnimatePresence mode="wait">
+                {tipoFiltroFechaCompras === "dia" && (
+                  <motion.div
+                    key="dia"
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -10 }}
+                  >
+                    <CustomDatePicker
+                      value={fechaDiaCompras}
+                      onChange={(val) => {
+                        setFechaDiaCompras(val);
                         setCurrentPageCompras(1);
                       }}
-                      className="size-5 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded flex items-center justify-center text-texto-tenue cursor-pointer"
-                    >
-                      <ChevronLeft className="size-3" />
-                    </button>
+                      placeholder="Elegir día"
+                      align="left"
+                    />
+                  </motion.div>
+                )}
 
-                    <div className="relative" ref={mesDropdownComprasRef}>
+                {tipoFiltroFechaCompras === "mes" && (
+                  <motion.div
+                    key="mes"
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -10 }}
+                    className="flex flex-row items-center gap-1.5 w-auto flex-nowrap max-w-full"
+                  >
+                    {/* Navegador de Mes/Año */}
+                    <div className="flex h-[42px] shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-1.5 py-0.5 dark:border-slate-800 dark:bg-zinc-900">
                       <button
                         type="button"
-                        onClick={() => setMostrarMesDropdownCompras(!mostrarMesDropdownCompras)}
-                        className="px-2 py-1 rounded-lg text-xs font-bold text-slate-700 dark:text-look-1-salvia-suave cursor-pointer hover:bg-transparent active:bg-transparent focus:outline-none focus-visible:outline-none"
+                        onClick={() => {
+                          if (activeMonthCompras === 0) {
+                            setActiveMonthCompras(11);
+                            setActiveYearCompras(activeYearCompras - 1);
+                          } else {
+                            setActiveMonthCompras(activeMonthCompras - 1);
+                          }
+                          setSelectedWeekIndexCompras(-1);
+                          setCurrentPageCompras(1);
+                        }}
+                        className="size-5 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded flex items-center justify-center text-texto-tenue cursor-pointer"
                       >
-                        {[
-                          "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-                          "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-                        ][activeMonthCompras]} {activeYearCompras}
+                        <ChevronLeft className="size-3" />
                       </button>
 
-                      <AnimatePresence>
-                        {mostrarMesDropdownCompras && (
-                          <motion.div
-                            initial={{ opacity: 0, y: 4 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: 4 }}
-                            transition={{ duration: 0.15 }}
-                            className="absolute left-1/2 -translate-x-1/2 top-full mt-1.5 bg-white dark:bg-zinc-950 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl z-55 p-1 grid grid-cols-3 gap-1 min-w-[240px]"
-                          >
-                            {[
-                              "Ene", "Feb", "Mar", "Abr", "May", "Jun",
-                              "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"
-                            ].map((mName, mIdx) => (
-                              <button
-                                key={mIdx}
-                                type="button"
-                                onClick={() => {
-                                  setActiveMonthCompras(mIdx);
-                                  setSelectedWeekIndexCompras(-1);
-                                  setCurrentPageCompras(1);
-                                  setMostrarMesDropdownCompras(false);
-                                }}
-                                className={`w-full px-2 py-1.5 rounded-lg text-xs font-bold transition-all text-center cursor-pointer ${
-                                  activeMonthCompras === mIdx
-                                    ? "bg-[#8DA78E] text-white"
-                                    : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-900/60"
-                                }`}
-                              >
-                                {mName}
-                              </button>
-                            ))}
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
+                      <div className="relative" ref={mesDropdownComprasRef}>
+                        <button
+                          type="button"
+                          onClick={() => setMostrarMesDropdownCompras(!mostrarMesDropdownCompras)}
+                          className="px-2 py-1 rounded-lg text-xs font-bold text-slate-700 dark:text-look-1-salvia-suave cursor-pointer hover:bg-transparent active:bg-transparent focus:outline-none focus-visible:outline-none"
+                        >
+                          {[
+                            "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+                            "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+                          ][activeMonthCompras]} {activeYearCompras}
+                        </button>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (activeMonthCompras === 11) {
-                            setActiveMonthCompras(0);
-                            setActiveYearCompras(activeYearCompras + 1);
-                        } else {
-                            setActiveMonthCompras(activeMonthCompras + 1);
-                        }
-                        setSelectedWeekIndexCompras(-1);
-                        setCurrentPageCompras(1);
-                      }}
-                      className="size-5 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded flex items-center justify-center text-texto-tenue cursor-pointer"
-                    >
-                      <ChevronRight className="size-3" />
-                    </button>
-                  </div>
-
-                  {/* Dropdown de semanas */}
-                  <div className="relative" ref={semanaDropdownComprasRef}>
-                    {(() => {
-                      const semanas = obtenerSemanasDelMes(activeMonthCompras, activeYearCompras);
-                      const semSeleccionada = semanas[selectedWeekIndexCompras] || semanas[0];
-                      return (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => setMostrarSemanaDropdownCompras(!mostrarSemanaDropdownCompras)}
-                            className="flex h-[42px] min-w-[8.75rem] shrink-0 cursor-pointer items-center justify-between gap-1.5 rounded-xl border border-slate-200 bg-white px-2 py-1 text-etiqueta font-bold text-[#525D53] transition-all dark:border-slate-800 dark:bg-zinc-900 dark:text-look-1-salvia-suave"
-                          >
-                            <span>{selectedWeekIndexCompras === -1 ? "Todas las semanas" : (semSeleccionada ? semSeleccionada.label : "Seleccionar semana")}</span>
-                            <ChevronDown className="size-3.5 text-texto-tenue" />
-                          </button>
-
-                          <AnimatePresence>
-                            {mostrarSemanaDropdownCompras && (
-                              <motion.div
-                                initial={{ opacity: 0, y: -4 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -4 }}
-                                className="absolute left-0 mt-1 bg-white dark:bg-zinc-950 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl z-50 p-1 flex flex-col gap-0.5 min-w-[220px]"
-                              >
-                                {/* Opción: Todas las semanas */}
+                        <AnimatePresence>
+                          {mostrarMesDropdownCompras && (
+                            <motion.div
+                              initial={{ opacity: 0, y: 4 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: 4 }}
+                              transition={{ duration: 0.15 }}
+                              className="absolute left-1/2 -translate-x-1/2 top-full mt-1.5 bg-white dark:bg-zinc-950 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl z-55 p-1 grid grid-cols-3 gap-1 min-w-[240px]"
+                            >
+                              {[
+                                "Ene", "Feb", "Mar", "Abr", "May", "Jun",
+                                "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"
+                              ].map((mName, mIdx) => (
                                 <button
+                                  key={mIdx}
                                   type="button"
                                   onClick={() => {
+                                    setActiveMonthCompras(mIdx);
                                     setSelectedWeekIndexCompras(-1);
                                     setCurrentPageCompras(1);
-                                    setMostrarSemanaDropdownCompras(false);
+                                    setMostrarMesDropdownCompras(false);
                                   }}
-                                  className={`w-full px-3 py-2 rounded-lg text-xs font-bold transition-all text-left flex items-center justify-between cursor-pointer ${
-                                    selectedWeekIndexCompras === -1
-                                      ? "bg-[#8DA78E]/10 text-look-2-salvia-menta"
-                                      : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-900/60"
-                                  }`}
+                                  className={`w-full px-2 py-1.5 rounded-lg text-xs font-bold transition-all text-center cursor-pointer ${activeMonthCompras === mIdx
+                                    ? "bg-[#8DA78E] text-white"
+                                    : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-900/60"
+                                    }`}
                                 >
-                                  <span>Todas las semanas</span>
-                                  {selectedWeekIndexCompras === -1 && <Check className="size-3.5" />}
+                                  {mName}
                                 </button>
-                                {/* Separador */}
-                                <div className="border-t border-slate-200 dark:border-zinc-800 my-0.5" />
-                                {/* Semanas individuales */}
-                                {semanas.map((s, idx) => (
+                              ))}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (activeMonthCompras === 11) {
+                            setActiveMonthCompras(0);
+                            setActiveYearCompras(activeYearCompras + 1);
+                          } else {
+                            setActiveMonthCompras(activeMonthCompras + 1);
+                          }
+                          setSelectedWeekIndexCompras(-1);
+                          setCurrentPageCompras(1);
+                        }}
+                        className="size-5 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded flex items-center justify-center text-texto-tenue cursor-pointer"
+                      >
+                        <ChevronRight className="size-3" />
+                      </button>
+                    </div>
+
+                    {/* Dropdown de semanas */}
+                    <div className="relative" ref={semanaDropdownComprasRef}>
+                      {(() => {
+                        const semanas = obtenerSemanasDelMes(activeMonthCompras, activeYearCompras);
+                        const semSeleccionada = semanas[selectedWeekIndexCompras] || semanas[0];
+                        return (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setMostrarSemanaDropdownCompras(!mostrarSemanaDropdownCompras)}
+                              className="flex h-[42px] min-w-[8.75rem] shrink-0 cursor-pointer items-center justify-between gap-1.5 rounded-xl border border-slate-200 bg-white px-2 py-1 text-etiqueta font-bold text-[#525D53] transition-all dark:border-slate-800 dark:bg-zinc-900 dark:text-look-1-salvia-suave"
+                            >
+                              <span>{selectedWeekIndexCompras === -1 ? "Todas las semanas" : (semSeleccionada ? semSeleccionada.label : "Seleccionar semana")}</span>
+                              <ChevronDown className="size-3.5 text-texto-tenue" />
+                            </button>
+
+                            <AnimatePresence>
+                              {mostrarSemanaDropdownCompras && (
+                                <motion.div
+                                  initial={{ opacity: 0, y: -4 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  exit={{ opacity: 0, y: -4 }}
+                                  className="absolute left-0 mt-1 bg-white dark:bg-zinc-950 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl z-50 p-1 flex flex-col gap-0.5 min-w-[220px]"
+                                >
+                                  {/* Opción: Todas las semanas */}
                                   <button
-                                    key={idx}
                                     type="button"
                                     onClick={() => {
-                                      setSelectedWeekIndexCompras(idx);
+                                      setSelectedWeekIndexCompras(-1);
                                       setCurrentPageCompras(1);
                                       setMostrarSemanaDropdownCompras(false);
                                     }}
-                                    className={`w-full px-3 py-2 rounded-lg text-xs font-bold transition-all text-left flex items-center justify-between cursor-pointer ${
-                                      selectedWeekIndexCompras === idx
+                                    className={`w-full px-3 py-2 rounded-lg text-xs font-bold transition-all text-left flex items-center justify-between cursor-pointer ${selectedWeekIndexCompras === -1
+                                      ? "bg-[#8DA78E]/10 text-look-2-salvia-menta"
+                                      : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-900/60"
+                                      }`}
+                                  >
+                                    <span>Todas las semanas</span>
+                                    {selectedWeekIndexCompras === -1 && <Check className="size-3.5" />}
+                                  </button>
+                                  {/* Separador */}
+                                  <div className="border-t border-slate-200 dark:border-zinc-800 my-0.5" />
+                                  {/* Semanas individuales */}
+                                  {semanas.map((s, idx) => (
+                                    <button
+                                      key={idx}
+                                      type="button"
+                                      onClick={() => {
+                                        setSelectedWeekIndexCompras(idx);
+                                        setCurrentPageCompras(1);
+                                        setMostrarSemanaDropdownCompras(false);
+                                      }}
+                                      className={`w-full px-3 py-2 rounded-lg text-xs font-bold transition-all text-left flex items-center justify-between cursor-pointer ${selectedWeekIndexCompras === idx
                                         ? "bg-[#8DA78E]/10 text-look-2-salvia-menta"
                                         : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-900/60"
-                                    }`}
-                                  >
-                                    <span>{s.label}</span>
-                                    {selectedWeekIndexCompras === idx && <Check className="size-3.5" />}
-                                  </button>
-                                ))}
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </>
-                      );
-                    })()}
-                  </div>
-                </motion.div>
-              )}
+                                        }`}
+                                    >
+                                      <span>{s.label}</span>
+                                      {selectedWeekIndexCompras === idx && <Check className="size-3.5" />}
+                                    </button>
+                                  ))}
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </>
+                        );
+                      })()}
+                    </div>
+                  </motion.div>
+                )}
 
-              {tipoFiltroFechaCompras === "rango" && (
-                <motion.div
-                  key="rango"
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -10 }}
-                  className="flex items-center gap-2 flex-wrap max-w-full"
-                >
-                  <CustomDatePicker
-                    value={fechaRangoDesdeCompras}
-                    onChange={(val) => {
-                      setFechaRangoDesdeCompras(val);
-                      setCurrentPageCompras(1);
-                    }}
-                    placeholder="Desde"
-                    align="left"
-                  />
-                  <CustomDatePicker
-                    value={fechaRangoHastaCompras}
-                    onChange={(val) => {
-                      setFechaRangoHastaCompras(val);
-                      setCurrentPageCompras(1);
-                    }}
-                    placeholder="Hasta"
-                    align="right"
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
+                {tipoFiltroFechaCompras === "rango" && (
+                  <motion.div
+                    key="rango"
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -10 }}
+                    className="flex items-center gap-2 flex-wrap max-w-full"
+                  >
+                    <CustomDatePicker
+                      value={fechaRangoDesdeCompras}
+                      onChange={(val) => {
+                        setFechaRangoDesdeCompras(val);
+                        setCurrentPageCompras(1);
+                      }}
+                      placeholder="Desde"
+                      align="left"
+                    />
+                    <CustomDatePicker
+                      value={fechaRangoHastaCompras}
+                      onChange={(val) => {
+                        setFechaRangoHastaCompras(val);
+                        setCurrentPageCompras(1);
+                      }}
+                      placeholder="Hasta"
+                      align="right"
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </ModuleDateFilterLayout>
             <div className="flex w-full min-w-0 flex-col gap-2 max-lg:max-w-none lg:w-auto lg:min-w-0 lg:flex-1 lg:flex-row lg:flex-nowrap lg:items-center lg:justify-end lg:gap-2">
               <div className="grid w-full grid-cols-2 items-stretch gap-2 lg:contents">
@@ -609,204 +606,202 @@ export function HistorialCompras({ compras }: HistorialComprasProps) {
         </div>
       </section>
 
-        <div className={cn(moduleTableShellClass, "mt-0 p-0")}>
+      <div className={cn(moduleTableShellClass, "mt-0 p-0")}>
         <div className={cn(moduleTableScrollClass, "pr-1 min-h-0")}>
           {comprasPaginadas.length === 0 ? (
             <div className={moduleTableEmptyClass}>
               No se encontraron compras en el historial.
             </div>
           ) : (
-          <>
-            {/* Vista Móvil (Tarjetas) */}
-            <div className="grid grid-cols-1 gap-3 md:hidden">
-              {comprasPaginadas.map((c) => {
-                const date = new Date(c.created_at).toLocaleString("es-GT", {
-                  day: "2-digit",
-                  month: "short",
-                  year: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit"
-                });
-                return (
-                  <div
-                    key={c.id}
-                    className="bg-white dark:bg-[#525D53]/10 border border-[#C1D1C5]/30 dark:border-zinc-800/80 rounded-2xl p-4 flex flex-col gap-3 shadow-xs text-left"
-                  >
-                    {(() => {
-                      const abonos = totalPagadoCompra(c.fin_transacciones);
-                      const isPaid = abonos >= c.total || c.estado_pago === "Pagado";
-                      const vencido = compraPagoVencido(c);
-                      const saldoCompra = saldoPendienteCompra(c);
-                      const montoMostrar =
-                        saldoCompra < c.total && saldoCompra > 0 ? saldoCompra : c.total;
-                      const etiquetaMonto =
-                        saldoCompra < c.total && saldoCompra > 0 ? "Saldo pendiente" : "Total";
+            <>
+              {/* Vista Móvil (Tarjetas) */}
+              <div className="grid grid-cols-1 gap-3 md:hidden">
+                {comprasPaginadas.map((c) => {
+                  const date = new Date(c.created_at).toLocaleString("es-GT", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit"
+                  });
+                  return (
+                    <div
+                      key={c.id}
+                      className="bg-white dark:bg-[#525D53]/10 border border-[#C1D1C5]/30 dark:border-zinc-800/80 rounded-2xl p-4 flex flex-col gap-3 shadow-xs text-left"
+                    >
+                      {(() => {
+                        const abonos = totalPagadoCompra(c.fin_transacciones);
+                        const isPaid = abonos >= c.total || c.estado_pago === "Pagado";
+                        const vencido = compraPagoVencido(c);
+                        const saldoCompra = saldoPendienteCompra(c);
+                        const montoMostrar =
+                          saldoCompra < c.total && saldoCompra > 0 ? saldoCompra : c.total;
+                        const etiquetaMonto =
+                          saldoCompra < c.total && saldoCompra > 0 ? "Saldo pendiente" : "Total";
 
-                      return (
-                        <>
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                              <span className="text-xs font-black text-slate-900 dark:text-white">
-                                Compra #{obtenerCodigoCompra(c.id)}
-                              </span>
-                              <span className="inline-flex flex-wrap items-center gap-1">
-                                <span
-                                  className={`px-2.5 py-1 rounded-full text-etiqueta font-bold uppercase tracking-wider ${
-                                    isPaid
+                        return (
+                          <>
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                                <span className="text-xs font-black text-slate-900 dark:text-white">
+                                  Compra #{obtenerCodigoCompra(c.id)}
+                                </span>
+                                <span className="inline-flex flex-wrap items-center gap-1">
+                                  <span
+                                    className={`px-2.5 py-1 rounded-full text-etiqueta font-bold uppercase tracking-wider ${isPaid
                                       ? "bg-green-50 text-green-700 dark:bg-green-950/20 dark:text-green-400"
                                       : "bg-amber-50 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400"
-                                  }`}
+                                      }`}
+                                  >
+                                    {isPaid ? "Pagado" : "Pendiente"}
+                                  </span>
+                                  {vencido ? <InsigniaPagoVencidoCompra /> : null}
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => cargarDetallesCompra(c)}
+                                className="shrink-0 px-3 py-1.5 bg-[#8DA78E]/10 hover:bg-[#8DA78E]/25 text-look-2-salvia-menta dark:text-look-1-salvia-suave font-bold rounded-lg transition-colors cursor-pointer text-etiqueta uppercase border border-[#8DA78E]/20"
+                              >
+                                Ver detalle
+                              </button>
+                            </div>
+
+                            <div className="flex items-start justify-between gap-3 text-xs">
+                              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                                <p className="font-bold text-slate-800 dark:text-zinc-200">
+                                  {c.inv_proveedores?.nombre || "Proveedor Desconocido"}
+                                </p>
+                                <p className="text-etiqueta text-texto-tenue flex items-center gap-1.5">
+                                  <Calendar className="size-3.5 shrink-0 text-look-2-salvia-menta" />
+                                  {date}
+                                </p>
+                                {c.observaciones ? (
+                                  <p className="text-etiqueta text-slate-550 dark:text-slate-400 italic mt-0.5 bg-slate-50 dark:bg-zinc-900/50 p-2 rounded-lg border border-slate-100 dark:border-zinc-800/40 truncate">
+                                    {c.observaciones}
+                                  </p>
+                                ) : null}
+                              </div>
+                              <div className="flex shrink-0 flex-col items-end text-right">
+                                <span className="text-etiqueta font-bold uppercase leading-none text-slate-450">
+                                  {etiquetaMonto}
+                                </span>
+                                <span className="mt-1 text-xs font-black text-look-2-salvia-menta">
+                                  {fmtQ(montoMostrar)}
+                                </span>
+                              </div>
+                            </div>
+                          </>
+                        );
+                      })()}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Vista Desktop (Tabla) */}
+              <div className={moduleTableDesktopWrapClass}>
+                <div className={moduleTableDesktopScrollClass}>
+                  <table className={moduleTableClass}>
+                    <thead>
+                      <tr className={moduleTableHeadRowClass}>
+                        <th className={moduleTableHeadCellClass}>Compra #</th>
+                        <th className={moduleTableHeadCellClass}>Fecha</th>
+                        <th className={moduleTableHeadCellClass}>Proveedor</th>
+                        <th className={moduleTableHeadCellClass}>Factura</th>
+                        <th className={moduleTableHeadCellClass}>Vence pago</th>
+                        <th className={moduleTableHeadCellClass}>Estado Pago</th>
+                        <th className={cn(moduleTableHeadCellClass, "text-right")}>Total</th>
+                        <th className={cn(moduleTableHeadCellClass, "text-center")}>Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody className={moduleTableBodyClass}>
+                      {comprasPaginadas.map((c) => {
+                        const date = new Date(c.created_at).toLocaleString("es-GT", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit"
+                        });
+                        const abonos = totalPagadoCompra(c.fin_transacciones);
+                        const isPaid = abonos >= c.total || c.estado_pago === "Pagado";
+                        const saldoCompra = saldoPendienteCompra(c);
+                        const vencido = compraPagoVencido(c);
+                        return (
+                          <tr
+                            key={c.id}
+                            className="hover:bg-slate-50/50 dark:hover:bg-zinc-800/10 transition-colors"
+                          >
+                            <td className="px-5 py-3.5 font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                              #{obtenerCodigoCompra(c.id)}
+                            </td>
+                            <td className="px-5 py-3.5 text-slate-500 whitespace-nowrap">{date}</td>
+                            <td className="px-5 py-3.5 font-bold">
+                              {c.inv_proveedores?.nombre || "Proveedor Desconocido"}
+                            </td>
+                            <td className="px-5 py-3.5 font-mono">
+                              {c.numero_factura?.trim() || "—"}
+                            </td>
+                            <td className="px-5 py-3.5 whitespace-nowrap">
+                              {formatearFechaCompraGt(c.fecha_vencimiento_pago)}
+                            </td>
+                            <td className="px-5 py-3.5 whitespace-nowrap">
+                              <span className="inline-flex flex-wrap items-center gap-1">
+                                <span
+                                  className={`px-2.5 py-1 rounded-full text-etiqueta font-bold uppercase tracking-wider ${isPaid
+                                    ? "bg-green-50 text-green-700 dark:bg-green-950/20 dark:text-green-400"
+                                    : "bg-amber-50 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400"
+                                    }`}
                                 >
                                   {isPaid ? "Pagado" : "Pendiente"}
                                 </span>
-                                {vencido ? <InsigniaPagoVencidoCompra /> : null}
+                                {vencido && <InsigniaPagoVencidoCompra />}
                               </span>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => cargarDetallesCompra(c)}
-                              className="shrink-0 px-3 py-1.5 bg-[#8DA78E]/10 hover:bg-[#8DA78E]/25 text-look-2-salvia-menta dark:text-look-1-salvia-suave font-bold rounded-lg transition-colors cursor-pointer text-etiqueta uppercase border border-[#8DA78E]/20"
-                            >
-                              Ver detalle
-                            </button>
-                          </div>
-
-                          <div className="flex items-start justify-between gap-3 text-xs">
-                            <div className="flex min-w-0 flex-1 flex-col gap-1">
-                              <p className="font-bold text-slate-800 dark:text-zinc-200">
-                                {c.inv_proveedores?.nombre || "Proveedor Desconocido"}
-                              </p>
-                              <p className="text-etiqueta text-texto-tenue flex items-center gap-1.5">
-                                <Calendar className="size-3.5 shrink-0 text-look-2-salvia-menta" />
-                                {date}
-                              </p>
-                              {c.observaciones ? (
-                                <p className="text-etiqueta text-slate-550 dark:text-slate-400 italic mt-0.5 bg-slate-50 dark:bg-zinc-900/50 p-2 rounded-lg border border-slate-100 dark:border-zinc-800/40 truncate">
-                                  {c.observaciones}
-                                </p>
-                              ) : null}
-                            </div>
-                            <div className="flex shrink-0 flex-col items-end text-right">
-                              <span className="text-etiqueta font-bold uppercase leading-none text-slate-450">
-                                {etiquetaMonto}
-                              </span>
-                              <span className="mt-1 text-xs font-black text-look-2-salvia-menta">
-                                {fmtQ(montoMostrar)}
-                              </span>
-                            </div>
-                          </div>
-                        </>
-                      );
-                    })()}
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Vista Desktop (Tabla) */}
-            <div className={moduleTableDesktopWrapClass}>
-              <div className={moduleTableDesktopScrollClass}>
-                <table className={moduleTableClass}>
-                  <thead>
-                    <tr className={moduleTableHeadRowClass}>
-                      <th className={moduleTableHeadCellClass}>Compra #</th>
-                      <th className={moduleTableHeadCellClass}>Fecha</th>
-                      <th className={moduleTableHeadCellClass}>Proveedor</th>
-                      <th className={moduleTableHeadCellClass}>Factura</th>
-                      <th className={moduleTableHeadCellClass}>Vence pago</th>
-                      <th className={moduleTableHeadCellClass}>Estado Pago</th>
-                      <th className={cn(moduleTableHeadCellClass, "text-right")}>Total</th>
-                      <th className={cn(moduleTableHeadCellClass, "text-center")}>Acciones</th>
-                    </tr>
-                  </thead>
-                  <tbody className={moduleTableBodyClass}>
-                    {comprasPaginadas.map((c) => {
-                      const date = new Date(c.created_at).toLocaleString("es-GT", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit"
-                      });
-                      const abonos = totalPagadoCompra(c.fin_transacciones);
-                      const isPaid = abonos >= c.total || c.estado_pago === "Pagado";
-                      const saldoCompra = saldoPendienteCompra(c);
-                      const vencido = compraPagoVencido(c);
-                      return (
-                        <tr
-                          key={c.id}
-                          className="hover:bg-slate-50/50 dark:hover:bg-zinc-800/10 transition-colors"
-                        >
-                          <td className="px-5 py-3.5 font-bold text-slate-900 dark:text-white whitespace-nowrap">
-                            #{obtenerCodigoCompra(c.id)}
-                          </td>
-                          <td className="px-5 py-3.5 text-slate-500 whitespace-nowrap">{date}</td>
-                          <td className="px-5 py-3.5 font-bold">
-                            {c.inv_proveedores?.nombre || "Proveedor Desconocido"}
-                          </td>
-                          <td className="px-5 py-3.5 font-mono">
-                            {c.numero_factura?.trim() || "—"}
-                          </td>
-                          <td className="px-5 py-3.5 whitespace-nowrap">
-                            {formatearFechaCompraGt(c.fecha_vencimiento_pago)}
-                          </td>
-                          <td className="px-5 py-3.5 whitespace-nowrap">
-                            <span className="inline-flex flex-wrap items-center gap-1">
-                              <span
-                                className={`px-2.5 py-1 rounded-full text-etiqueta font-bold uppercase tracking-wider ${
-                                  isPaid
-                                    ? "bg-green-50 text-green-700 dark:bg-green-950/20 dark:text-green-400"
-                                    : "bg-amber-50 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400"
-                                }`}
-                              >
-                                {isPaid ? "Pagado" : "Pendiente"}
-                              </span>
-                              {vencido && <InsigniaPagoVencidoCompra />}
-                            </span>
-                          </td>
-                          <td className="px-5 py-3.5 text-right font-black text-look-2-salvia-menta dark:text-look-1-salvia-suave whitespace-nowrap">
-                            <div className="flex flex-col items-end">
-                              <span className="text-etiqueta font-bold text-texto-tenue uppercase leading-none mb-1">
-                                {saldoCompra < c.total && saldoCompra > 0 ? "Saldo" : "Total"}
-                              </span>
-                              <span>
-                                {fmtQ(saldoCompra < c.total && saldoCompra > 0 ? saldoCompra : c.total)}
-                              </span>
-                            </div>
-                          </td>
-                          <td className="px-5 py-3.5 whitespace-nowrap">
-                            <div className="flex items-center justify-center gap-2">
-                              <button
-                                onClick={() => cargarDetallesCompra(c)}
-                                className="px-3 py-1.5 bg-[#8DA78E]/10 hover:bg-[#8DA78E]/25 text-look-2-salvia-menta dark:text-look-1-salvia-suave font-bold rounded-lg transition-colors cursor-pointer text-etiqueta uppercase border border-[#8DA78E]/20"
-                              >
-                                Ver Detalle
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                            </td>
+                            <td className="px-5 py-3.5 text-right font-black text-look-2-salvia-menta dark:text-look-1-salvia-suave whitespace-nowrap">
+                              <div className="flex flex-col items-end">
+                                <span className="text-etiqueta font-bold text-texto-tenue uppercase leading-none mb-1">
+                                  {saldoCompra < c.total && saldoCompra > 0 ? "Saldo" : "Total"}
+                                </span>
+                                <span>
+                                  {fmtQ(saldoCompra < c.total && saldoCompra > 0 ? saldoCompra : c.total)}
+                                </span>
+                              </div>
+                            </td>
+                            <td className="px-5 py-3.5 whitespace-nowrap">
+                              <div className="flex items-center justify-center gap-2">
+                                <button
+                                  onClick={() => cargarDetallesCompra(c)}
+                                  className="px-3 py-1.5 bg-[#8DA78E]/10 hover:bg-[#8DA78E]/25 text-look-2-salvia-menta dark:text-look-1-salvia-suave font-bold rounded-lg transition-colors cursor-pointer text-etiqueta uppercase border border-[#8DA78E]/20"
+                                >
+                                  Ver Detalle
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>
-          </>
-        )}
+            </>
+          )}
+        </div>
+
+        <ModuleTableFooter
+          itemCount={totalComprasItems}
+          pageSize={pageSizeCompras}
+          pageSizeOptions={[15, 30, 45]}
+          setPageSize={setPageSizeCompras}
+          currentPage={activeComprasPage}
+          totalPages={totalComprasPages}
+          onPageChange={setCurrentPageCompras}
+        />
       </div>
 
-      <ModuleTableFooter
-        itemCount={totalComprasItems}
-        pageSize={pageSizeCompras}
-        pageSizeOptions={[15, 30, 45]}
-        setPageSize={setPageSizeCompras}
-        currentPage={activeComprasPage}
-        totalPages={totalComprasPages}
-        onPageChange={setCurrentPageCompras}
-      />
-        </div>
-      
-      <CompraDetalleModal 
+      <CompraDetalleModal
         compra={compraDetalleSeleccionada}
         onClose={() => setCompraDetalleSeleccionada(null)}
         isLoadingDetalles={isLoadingDetalles}

@@ -117,7 +117,7 @@ function VerVentasInner({
     });
 
     const res = await validarCredencialesAdmin(result.value.username, result.value.password);
-    
+
     if (!res.success) {
       await Swal.fire({
         title: "Denegado",
@@ -127,7 +127,7 @@ function VerVentasInner({
       });
       return false;
     }
-    
+
     return true;
   };
 
@@ -221,23 +221,23 @@ function VerVentasInner({
           presentacion?: string;
           generico_id?: string;
           inv_genericos?:
-            | {
-                generico_nombre?: string;
-                concentracion?: string;
-                forma_farmaceutica?: string;
-                requiere_receta?: boolean;
-                stock_minimo?: number;
-                inv_catalogos?: { nombre?: string } | { nombre?: string }[] | null;
-              }
-            | Array<{
-                generico_nombre?: string;
-                concentracion?: string;
-                forma_farmaceutica?: string;
-                requiere_receta?: boolean;
-                stock_minimo?: number;
-                inv_catalogos?: { nombre?: string } | { nombre?: string }[] | null;
-              }>
-            | null;
+          | {
+            generico_nombre?: string;
+            concentracion?: string;
+            forma_farmaceutica?: string;
+            requiere_receta?: boolean;
+            stock_minimo?: number;
+            inv_catalogos?: { nombre?: string } | { nombre?: string }[] | null;
+          }
+          | Array<{
+            generico_nombre?: string;
+            concentracion?: string;
+            forma_farmaceutica?: string;
+            requiere_receta?: boolean;
+            stock_minimo?: number;
+            inv_catalogos?: { nombre?: string } | { nombre?: string }[] | null;
+          }>
+          | null;
           inv_laboratorios?: { nombre?: string } | { nombre?: string }[] | null;
         } | null;
       }) => {
@@ -262,15 +262,15 @@ function VerVentasInner({
               (Array.isArray(d.inv_productos?.inv_genericos)
                 ? d.inv_productos?.inv_genericos[0]?.generico_nombre
                 : d.inv_productos?.inv_genericos?.generico_nombre) ||
-                d.inv_productos?.nombre ||
-                "Genérico",
+              d.inv_productos?.nombre ||
+              "Genérico",
             ),
             catalogo_id: "",
             catalogo_nombre: String(
               (Array.isArray(d.inv_productos?.inv_genericos)
                 ? (d.inv_productos?.inv_genericos[0]?.inv_catalogos as { nombre?: string } | null)?.nombre
                 : (d.inv_productos?.inv_genericos as { inv_catalogos?: { nombre?: string } } | null)
-                    ?.inv_catalogos?.nombre) || "",
+                  ?.inv_catalogos?.nombre) || "",
             ),
             concentracion: String(
               (Array.isArray(d.inv_productos?.inv_genericos)
@@ -314,7 +314,7 @@ function VerVentasInner({
       });
 
       ventas.setCarrito(nuevosItemsCarrito);
-      
+
       if (venta.cliente_id) {
         const cliente = dataMaster.clientes.find((c) => c.id === venta.cliente_id);
         if (cliente) {

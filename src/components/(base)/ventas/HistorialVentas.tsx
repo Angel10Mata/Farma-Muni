@@ -121,7 +121,7 @@ export function HistorialVentas({
     });
   }, [esAdminHistorial, isDemoMode]);
   const [tipoPagoSwitch, setTipoPagoSwitch] = useState<"todos" | "contado" | "credito">("todos");
-  
+
   // Filtros de Fecha
   const [tipoFiltroFecha, setTipoFiltroFecha] = useState<"dia" | "semana" | "rango">("dia");
   const [fechaDia, setFechaDia] = useState<string>(() => fechaCalendarioGt());
@@ -150,14 +150,14 @@ export function HistorialVentas({
   const query = busquedaHistorial.toLowerCase();
   const filtered = historialData.filter(v => {
     // 1. Texto (recibo, notas, cliente)
-    const matchesQuery = !query || 
+    const matchesQuery = !query ||
       (v.numero_recibo && v.numero_recibo.toString().includes(query)) ||
       (v.observaciones && v.observaciones.toLowerCase().includes(query)) ||
       (v.ven_clientes?.nombre && v.ven_clientes.nombre.toLowerCase().includes(query)) ||
       codigoReciboVenta(v).toLowerCase().includes(query) ||
       (v.numero_recibo != null &&
         formatNumeroRecibo(v.numero_recibo).toLowerCase().includes(query));
-    
+
     // 2. Tipo Pago
     const matchesTipoPago = ventaCoincideFiltroPagoHistorial(
       v.tipo_venta,
@@ -420,21 +420,21 @@ export function HistorialVentas({
     },
     ...(mostrarInformesAdmin
       ? [
-          {
-            titulo: "Ventas con receta",
-            onPdf: () => void exportarVentasReceta(),
-            onExcel: () => void exportarVentasRecetaExcel(),
-            pdfDisabled: exportandoReceta || isDemoMode,
-            excelDisabled: exportandoRecetaExcel || isDemoMode,
-          },
-          {
-            titulo: "Ventas del mes",
-            onPdf: () => void exportarInformeVentasMes(),
-            onExcel: () => void exportarInformeVentasMesExcel(),
-            pdfDisabled: exportandoInforme,
-            excelDisabled: exportandoInformeExcel,
-          },
-        ]
+        {
+          titulo: "Ventas con receta",
+          onPdf: () => void exportarVentasReceta(),
+          onExcel: () => void exportarVentasRecetaExcel(),
+          pdfDisabled: exportandoReceta || isDemoMode,
+          excelDisabled: exportandoRecetaExcel || isDemoMode,
+        },
+        {
+          titulo: "Ventas del mes",
+          onPdf: () => void exportarInformeVentasMes(),
+          onExcel: () => void exportarInformeVentasMesExcel(),
+          pdfDisabled: exportandoInforme,
+          excelDisabled: exportandoInformeExcel,
+        },
+      ]
       : []),
   ];
 
@@ -522,11 +522,10 @@ export function HistorialVentas({
                           setCurrentPage(1);
                           setMostrarMesDropdown(false);
                         }}
-                        className={`w-full px-2 py-1.5 rounded-lg text-xs font-bold transition-all text-center cursor-pointer ${
-                          activeMonth === mIdx
-                            ? "bg-[#8DA78E] text-white"
-                            : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-900/60"
-                        }`}
+                        className={`w-full px-2 py-1.5 rounded-lg text-xs font-bold transition-all text-center cursor-pointer ${activeMonth === mIdx
+                          ? "bg-[#8DA78E] text-white"
+                          : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-900/60"
+                          }`}
                       >
                         {mName}
                       </button>
@@ -760,22 +759,22 @@ export function HistorialVentas({
         <div
           className="hidden lg:flex shrink-0 flex-col gap-3 border-b border-zinc-200 px-3 py-3 dark:border-zinc-800 md:px-5 md:pt-4 md:pb-3 xl:flex-row xl:items-center xl:justify-between"
         >
-            <ModuleDateFilterLayout {...historialFiltroFechaLayoutProps}>
-              {historialFiltroFechaPickers(true)}
-            </ModuleDateFilterLayout>
-            {filtered.length > 0 ? (
-              <div
-                className={cn(
-                  moduleDateFilterShellClass,
-                  "h-[58px] w-full shrink-0 items-center justify-center xl:w-auto",
-                )}
-              >
-                <span className="text-xl font-black text-[#3B523D] dark:text-[#A0BCA2]">Total:</span>
-                <span className="ml-2 text-xl font-black tracking-wide text-look-2-salvia-menta">
-                  {fmtQ(totalVentas)}
-                </span>
-              </div>
-            ) : null}
+          <ModuleDateFilterLayout {...historialFiltroFechaLayoutProps}>
+            {historialFiltroFechaPickers(true)}
+          </ModuleDateFilterLayout>
+          {filtered.length > 0 ? (
+            <div
+              className={cn(
+                moduleDateFilterShellClass,
+                "h-[58px] w-full shrink-0 items-center justify-center xl:w-auto",
+              )}
+            >
+              <span className="text-xl font-black text-[#3B523D] dark:text-[#A0BCA2]">Total:</span>
+              <span className="ml-2 text-xl font-black tracking-wide text-look-2-salvia-menta">
+                {fmtQ(totalVentas)}
+              </span>
+            </div>
+          ) : null}
         </div>
         {filtered.length > 0 ? (
           <div
@@ -794,205 +793,205 @@ export function HistorialVentas({
             </div>
           </div>
         ) : null}
-      <div className={moduleTableScrollClass}>
-        {isLoading ? (
-          <div className="flex justify-center p-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8DA78E]"></div></div>
-        ) : paginatedData.length === 0 ? (
-          <div className="flex flex-col items-center justify-center min-h-[280px] px-6 py-14 text-center">
-            <p className="text-sm font-bold text-texto-tenue">
-              Sin registro de ventas
-            </p>
-          </div>
-        ) : (
-          <>
-            {/* Vista Mobile (Tarjetas) */}
-            <div className="md:hidden flex flex-col gap-3">
-              {paginatedData.map((v) => {
-                const date = formatCustomDate(v.created_at);
-                return (
-                  <div key={v.id} className={cn("bg-white dark:bg-zinc-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col gap-3 shadow-sm relative overflow-hidden", ventaEstaAnulada(v) && "border-rose-200 bg-rose-50/30 dark:bg-rose-900/10")}>
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-black text-slate-900 dark:text-white">
-                        Venta {codigoReciboVenta(v)}
-                      </span>
-                      <span
-                        className={cn(
-                          "px-2.5 py-1 rounded-full text-etiqueta font-bold uppercase tracking-wider",
-                          ventaEsCreditoHistorial(v.tipo_venta)
-                            ? "bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400"
-                            : v.tipo_venta === "Tarjeta"
-                              ? "bg-purple-50 text-purple-700 dark:bg-purple-950/30 dark:text-purple-400"
-                              : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400",
-                        )}
-                      >
-                        {etiquetaTipoVentaHistorial(v.tipo_venta)}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-col gap-1 text-xs">
-                      <p className="font-bold text-slate-800 dark:text-zinc-200">
-                        {v.ven_clientes?.nombre || "Consumidor Final"}
-                      </p>
-                      <p className="text-etiqueta text-texto-tenue flex items-center gap-1.5 mt-0.5">
-                        <Calendar className="size-3.5 text-look-2-salvia-menta" /> {date}
-                      </p>
-                      {v.observaciones && (
-                        <p className="text-etiqueta text-slate-500 italic mt-1 bg-slate-50 dark:bg-zinc-900/50 p-2 rounded-lg border border-slate-100 dark:border-zinc-800/40">
-                          {v.observaciones}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-zinc-900 mt-1">
-                      <div className="flex flex-col">
-                        <span className="text-etiqueta font-bold text-texto-tenue uppercase leading-none">Total</span>
-                        <span className="text-xs font-black text-look-2-salvia-menta mt-1">{fmtQ(v.total)}</span>
-                      </div>
-                      <div className="flex gap-2">
-                        <SigetActionButton
-                          label="Detalle"
-                          accentColor={sigetAccent.abrir}
-                          morphFrom={EyeNode}
-                          morphTo={EyeNode}
-                          morphOnHover={false}
-                          onClick={() => setVentaDetalleSeleccionada(v)}
-                          className="w-auto shrink-0"
-                        />
-                        <SigetActionButton
-                          label="Imprimir"
-                          accentColor={sigetAccent.editar}
-                          morphFrom={PrinterNode}
-                          morphTo={PrinterNode}
-                          morphOnHover={false}
-                          onClick={() => onPrint(v, [])}
-                          iconOnly
-                          ariaLabel="Imprimir recibo"
-                          className="w-auto shrink-0"
-                        />
-                        <SigetActionButton
-                          label="WhatsApp"
-                          accentColor={sigetAccent.activa}
-                          morphFrom={MessageCircleNode}
-                          morphTo={MessageCircleNode}
-                          morphOnHover={false}
-                          onClick={() => onShareWhatsApp(v)}
-                          iconOnly
-                          ariaLabel="Compartir por WhatsApp"
-                          className="w-auto shrink-0"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+        <div className={moduleTableScrollClass}>
+          {isLoading ? (
+            <div className="flex justify-center p-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8DA78E]"></div></div>
+          ) : paginatedData.length === 0 ? (
+            <div className="flex flex-col items-center justify-center min-h-[280px] px-6 py-14 text-center">
+              <p className="text-sm font-bold text-texto-tenue">
+                Sin registro de ventas
+              </p>
             </div>
+          ) : (
+            <>
+              {/* Vista Mobile (Tarjetas) */}
+              <div className="md:hidden flex flex-col gap-3">
+                {paginatedData.map((v) => {
+                  const date = formatCustomDate(v.created_at);
+                  return (
+                    <div key={v.id} className={cn("bg-white dark:bg-zinc-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col gap-3 shadow-sm relative overflow-hidden", ventaEstaAnulada(v) && "border-rose-200 bg-rose-50/30 dark:bg-rose-900/10")}>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-black text-slate-900 dark:text-white">
+                          Venta {codigoReciboVenta(v)}
+                        </span>
+                        <span
+                          className={cn(
+                            "px-2.5 py-1 rounded-full text-etiqueta font-bold uppercase tracking-wider",
+                            ventaEsCreditoHistorial(v.tipo_venta)
+                              ? "bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400"
+                              : v.tipo_venta === "Tarjeta"
+                                ? "bg-purple-50 text-purple-700 dark:bg-purple-950/30 dark:text-purple-400"
+                                : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400",
+                          )}
+                        >
+                          {etiquetaTipoVentaHistorial(v.tipo_venta)}
+                        </span>
+                      </div>
 
-            {/* Vista Desktop (Tabla) */}
-            <div className={moduleTableDesktopWrapClass}>
-            <div className={moduleTableDesktopScrollClass}>
-              <table className={moduleTableClass}>
-                <thead>
-                  <tr className={moduleTableHeadRowClass}>
-                    <th className={moduleTableHeadCellClass}>Recibo</th>
-                    <th className={moduleTableHeadCellClass}>Fecha</th>
-                    <th className={moduleTableHeadCellClass}>Cliente</th>
-                    <th className={moduleTableHeadCellClass}>Pago</th>
-                    <th className={cn(moduleTableHeadCellClass, "text-right")}>Total</th>
-                    <th className={cn(moduleTableHeadCellClass, "text-center")}>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody className={moduleTableBodyClass}>
-                  {paginatedData.map((v) => {
-                    const date = formatCustomDate(v.created_at);
-                    return (
-                      <tr
-                        key={v.id}
-                        className={cn(
-                          moduleTableRowClass,
-                          ventaEstaAnulada(v)
-                            ? "bg-rose-50/50 dark:bg-rose-500/5 hover:bg-rose-50 dark:hover:bg-rose-500/10"
-                            : undefined
-                        )}
-                      >
-                        <td className={cn(moduleTableCellClass, "font-bold text-zinc-900 dark:text-white whitespace-nowrap")}>
-                          {codigoReciboVenta(v)}
-                        </td>
-                        <td className={cn(moduleTableCellClass, "text-zinc-500 whitespace-nowrap")}>{date}</td>
-                        <td className={cn(moduleTableCellClass, "font-bold")}>
+                      <div className="flex flex-col gap-1 text-xs">
+                        <p className="font-bold text-slate-800 dark:text-zinc-200">
                           {v.ven_clientes?.nombre || "Consumidor Final"}
-                        </td>
-                        <td className="px-5 py-3.5 whitespace-nowrap">
-                          <span
+                        </p>
+                        <p className="text-etiqueta text-texto-tenue flex items-center gap-1.5 mt-0.5">
+                          <Calendar className="size-3.5 text-look-2-salvia-menta" /> {date}
+                        </p>
+                        {v.observaciones && (
+                          <p className="text-etiqueta text-slate-500 italic mt-1 bg-slate-50 dark:bg-zinc-900/50 p-2 rounded-lg border border-slate-100 dark:border-zinc-800/40">
+                            {v.observaciones}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-zinc-900 mt-1">
+                        <div className="flex flex-col">
+                          <span className="text-etiqueta font-bold text-texto-tenue uppercase leading-none">Total</span>
+                          <span className="text-xs font-black text-look-2-salvia-menta mt-1">{fmtQ(v.total)}</span>
+                        </div>
+                        <div className="flex gap-2">
+                          <SigetActionButton
+                            label="Detalle"
+                            accentColor={sigetAccent.abrir}
+                            morphFrom={EyeNode}
+                            morphTo={EyeNode}
+                            morphOnHover={false}
+                            onClick={() => setVentaDetalleSeleccionada(v)}
+                            className="w-auto shrink-0"
+                          />
+                          <SigetActionButton
+                            label="Imprimir"
+                            accentColor={sigetAccent.editar}
+                            morphFrom={PrinterNode}
+                            morphTo={PrinterNode}
+                            morphOnHover={false}
+                            onClick={() => onPrint(v, [])}
+                            iconOnly
+                            ariaLabel="Imprimir recibo"
+                            className="w-auto shrink-0"
+                          />
+                          <SigetActionButton
+                            label="WhatsApp"
+                            accentColor={sigetAccent.activa}
+                            morphFrom={MessageCircleNode}
+                            morphTo={MessageCircleNode}
+                            morphOnHover={false}
+                            onClick={() => onShareWhatsApp(v)}
+                            iconOnly
+                            ariaLabel="Compartir por WhatsApp"
+                            className="w-auto shrink-0"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Vista Desktop (Tabla) */}
+              <div className={moduleTableDesktopWrapClass}>
+                <div className={moduleTableDesktopScrollClass}>
+                  <table className={moduleTableClass}>
+                    <thead>
+                      <tr className={moduleTableHeadRowClass}>
+                        <th className={moduleTableHeadCellClass}>Recibo</th>
+                        <th className={moduleTableHeadCellClass}>Fecha</th>
+                        <th className={moduleTableHeadCellClass}>Cliente</th>
+                        <th className={moduleTableHeadCellClass}>Pago</th>
+                        <th className={cn(moduleTableHeadCellClass, "text-right")}>Total</th>
+                        <th className={cn(moduleTableHeadCellClass, "text-center")}>Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody className={moduleTableBodyClass}>
+                      {paginatedData.map((v) => {
+                        const date = formatCustomDate(v.created_at);
+                        return (
+                          <tr
+                            key={v.id}
                             className={cn(
-                              "px-2.5 py-1 rounded-full text-etiqueta font-bold uppercase tracking-wider",
-                              ventaEsCreditoHistorial(v.tipo_venta)
-                                ? "bg-amber-100 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400"
-                                : v.tipo_venta === "Tarjeta"
-                                  ? "bg-purple-100 text-purple-700 dark:bg-purple-950/30 dark:text-purple-400"
-                                  : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400",
+                              moduleTableRowClass,
+                              ventaEstaAnulada(v)
+                                ? "bg-rose-50/50 dark:bg-rose-500/5 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                                : undefined
                             )}
                           >
-                            {etiquetaTipoVentaHistorial(v.tipo_venta)}
-                          </span>
-                        </td>
-                        <td className={cn(moduleTableCellClass, "text-right font-black text-look-2-salvia-menta whitespace-nowrap")}>
-                          {fmtQ(v.total)}
-                        </td>
-                        <td className={cn(moduleTableCellClass, "whitespace-nowrap")}>
-                          <div className="flex items-center justify-center gap-2">
-                            <SigetActionButton
-                              label="Detalle"
-                              accentColor={sigetAccent.abrir}
-                              morphFrom={EyeNode}
-                              morphTo={EyeNode}
-                              morphOnHover={false}
-                              onClick={() => setVentaDetalleSeleccionada(v)}
-                              className="w-auto shrink-0"
-                            />
-                            <SigetActionButton
-                              label="Imprimir"
-                              accentColor={sigetAccent.editar}
-                              morphFrom={PrinterNode}
-                              morphTo={PrinterNode}
-                              morphOnHover={false}
-                              onClick={() => onPrint(v, [])}
-                              iconOnly
-                              ariaLabel="Imprimir recibo"
-                              className="w-auto shrink-0"
-                            />
-                            <SigetActionButton
-                              label="WhatsApp"
-                              accentColor={sigetAccent.activa}
-                              morphFrom={MessageCircleNode}
-                              morphTo={MessageCircleNode}
-                              morphOnHover={false}
-                              onClick={() => onShareWhatsApp(v)}
-                              iconOnly
-                              ariaLabel="Compartir por WhatsApp"
-                              className="w-auto shrink-0"
-                            />
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-          </>
-        )}
-      </div>
+                            <td className={cn(moduleTableCellClass, "font-bold text-zinc-900 dark:text-white whitespace-nowrap")}>
+                              {codigoReciboVenta(v)}
+                            </td>
+                            <td className={cn(moduleTableCellClass, "text-zinc-500 whitespace-nowrap")}>{date}</td>
+                            <td className={cn(moduleTableCellClass, "font-bold")}>
+                              {v.ven_clientes?.nombre || "Consumidor Final"}
+                            </td>
+                            <td className="px-5 py-3.5 whitespace-nowrap">
+                              <span
+                                className={cn(
+                                  "px-2.5 py-1 rounded-full text-etiqueta font-bold uppercase tracking-wider",
+                                  ventaEsCreditoHistorial(v.tipo_venta)
+                                    ? "bg-amber-100 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400"
+                                    : v.tipo_venta === "Tarjeta"
+                                      ? "bg-purple-100 text-purple-700 dark:bg-purple-950/30 dark:text-purple-400"
+                                      : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400",
+                                )}
+                              >
+                                {etiquetaTipoVentaHistorial(v.tipo_venta)}
+                              </span>
+                            </td>
+                            <td className={cn(moduleTableCellClass, "text-right font-black text-look-2-salvia-menta whitespace-nowrap")}>
+                              {fmtQ(v.total)}
+                            </td>
+                            <td className={cn(moduleTableCellClass, "whitespace-nowrap")}>
+                              <div className="flex items-center justify-center gap-2">
+                                <SigetActionButton
+                                  label="Detalle"
+                                  accentColor={sigetAccent.abrir}
+                                  morphFrom={EyeNode}
+                                  morphTo={EyeNode}
+                                  morphOnHover={false}
+                                  onClick={() => setVentaDetalleSeleccionada(v)}
+                                  className="w-auto shrink-0"
+                                />
+                                <SigetActionButton
+                                  label="Imprimir"
+                                  accentColor={sigetAccent.editar}
+                                  morphFrom={PrinterNode}
+                                  morphTo={PrinterNode}
+                                  morphOnHover={false}
+                                  onClick={() => onPrint(v, [])}
+                                  iconOnly
+                                  ariaLabel="Imprimir recibo"
+                                  className="w-auto shrink-0"
+                                />
+                                <SigetActionButton
+                                  label="WhatsApp"
+                                  accentColor={sigetAccent.activa}
+                                  morphFrom={MessageCircleNode}
+                                  morphTo={MessageCircleNode}
+                                  morphOnHover={false}
+                                  onClick={() => onShareWhatsApp(v)}
+                                  iconOnly
+                                  ariaLabel="Compartir por WhatsApp"
+                                  className="w-auto shrink-0"
+                                />
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
 
-      <ModuleTableFooter
-        itemCount={filtered.length}
-        pageSize={pageSize}
-        pageSizeOptions={[15, 30, 45]}
-        setPageSize={setPageSize}
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={setCurrentPage}
-      />
+        <ModuleTableFooter
+          itemCount={filtered.length}
+          pageSize={pageSize}
+          pageSizeOptions={[15, 30, 45]}
+          setPageSize={setPageSize}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+        />
       </div>
 
       {ventaDetalleSeleccionada && (
